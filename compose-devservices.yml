@@ -9,7 +9,8 @@ services:
       BLURTZY_DB_PASSWORD: blurtzy
       KEYCLOAK_DB_PASSWORD: keycloak
     volumes:
-      - postgres:/var/lib/postgresql
+      # A folder, not a volume: Quarkus deletes this project's volumes when dev mode restarts
+      - ./.dev-db:/var/lib/postgresql
       - ./deploy/create-databases.sh:/docker-entrypoint-initdb.d/create-databases.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
@@ -53,6 +54,3 @@ services:
       retries: 40
     depends_on:
       postgres: { condition: service_healthy }
-
-volumes:
-  postgres:

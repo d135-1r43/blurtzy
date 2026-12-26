@@ -49,3 +49,4 @@ nb-configuration.xml
 node_modules/
 dist/
 .quinoa/
+/.dev-db/
