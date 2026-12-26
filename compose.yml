@@ -1,6 +1,6 @@
 # Blurtzy with Keycloak, Postgres and automatic HTTPS.
 #   cp .env.example .env    fill it in
-#   docker compose up -d --build
+#   docker compose up -d
 name: blurtzy
 
 services:
@@ -19,8 +19,7 @@ services:
       app: { condition: service_healthy }
 
   app:
-    build: .
-    image: blurtzy:latest
+    image: ghcr.io/d135-1r43/blurtzy:${BLURTZY_VERSION:-latest}
     restart: unless-stopped
     environment:
       BLURTZY_PUBLIC_URL: ${PUBLIC_URL}

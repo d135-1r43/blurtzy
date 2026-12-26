@@ -27,34 +27,12 @@ This also starts Postgres and Keycloak from `compose-devservices.yml`. Open <htt
 `dev` with the password `blurtzy-dev`, or register (any address works, no mail is sent). Phones must be on the same network; the lobby shows
 this computer's LAN address. Host from `localhost`: the login only accepts that address in development.
 
-Development data lives in the Docker volume `blurtzy-dev_postgres`. Keycloak's admin console is at
+Development data lives in `.dev-db/`; delete that folder to start over. Keycloak's admin console is at
 <http://localhost:8180/auth/admin> (admin / admin).
 
 ```bash
 ./mvnw test   # starts its own throwaway Postgres, needs no Keycloak
 ```
-
-## Deploy
-
-You need a server with Docker and a domain pointing at it, with ports 80 and 443 open.
-
-```bash
-cp .env.example .env          # set PUBLIC_URL and the secrets
-docker compose up -d --build
-```
-
-That starts Caddy (automatic HTTPS), the app, Keycloak and Postgres. Only Caddy is reachable from outside.
-
-- **Try it locally first:** set `PUBLIC_URL=http://localhost:8088` and `HTTP_PORT=8088`.
-- **Mail:** without it, anyone can register with an address that isn't theirs, and nobody can reset a password. For a
-  public site set `MAIL_ENABLED=true` and the `SMTP_*` values before the first start.
-  People then enter only a username and address, and choose a password after opening the link in the mail.
-- **Admin console:** only reachable from the server itself. Open a tunnel with
-  `ssh -L 8180:localhost:8180 your-server`, then go to <http://localhost:8180/auth/admin>, user `admin`.
-- **Later changes:** `PUBLIC_URL`, `OIDC_CLIENT_SECRET` and the mail settings are copied into Keycloak when it first
-  starts. After that, change them in the admin console too.
-- **Backup:** `docker compose exec postgres pg_dumpall -U postgres > backup.sql` contains all accounts and quizzes.
-- **Update:** `git pull && docker compose up -d --build`. Running games end when the app restarts.
 
 ### Try it alone
 
@@ -70,6 +48,47 @@ You can also open `/play/CODE?seat=2` in another tab; each `seat` value is a sep
 | `blurtzy.debug` | Shows the Debug menu. On in dev mode, off in production |
 | `blurtzy.public-url` | Address shown in the lobby. `compose.yml` sets it from `PUBLIC_URL` |
 | `blurtzy.get-ready-ms` | How long a question shows before answers open |
+
+## Deploy
+
+You need a server with Docker and a domain pointing at it, with ports 80 and 443 open.
+
+```bash
+git clone https://github.com/d135-1r43/blurtzy.git && cd blurtzy
+cp .env.example .env          # set PUBLIC_URL and the secrets
+docker compose up -d
+```
+
+That starts Caddy (automatic HTTPS), the app, Keycloak and Postgres. Only Caddy is reachable from outside.
+
+- **Try it locally first:** set `PUBLIC_URL=http://localhost:8088` and `HTTP_PORT=8088`.
+- **Mail:** without it, anyone can register with an address that isn't theirs, and nobody can reset a password. For a
+  public site set `MAIL_ENABLED=true` and the `SMTP_*` values before the first start.
+  People then enter only a username and address, and choose a password after opening the link in the mail.
+- **Admin console:** only reachable from the server itself. Open a tunnel with
+  `ssh -L 8180:localhost:8180 your-server`, then go to <http://localhost:8180/auth/admin>, user `admin`.
+- **Later changes:** `PUBLIC_URL`, `OIDC_CLIENT_SECRET` and the mail settings are copied into Keycloak when it first
+  starts. After that, change them in the admin console too.
+- **Backup:** `docker compose exec postgres pg_dumpall -U postgres > backup.sql` contains all accounts and quizzes.
+- **Version:** `BLURTZY_VERSION` in `.env` picks the image from `ghcr.io/d135-1r43/blurtzy` (amd64 and arm64).
+- **Update:** `git pull && docker compose pull && docker compose up -d`. Running games end when the app restarts.
+- **Your own build:** `docker build -t ghcr.io/d135-1r43/blurtzy:local .`, then `BLURTZY_VERSION=local`.
+
+## Release
+
+Frontend and backend ship in one image with one version, the one in `pom.xml`. Versions follow
+[semver](https://semver.org).
+
+```bash
+./mvnw release:prepare -B                             # next version from pom.xml, e.g. 1.0.0
+./mvnw release:prepare -B -DreleaseVersion=1.1.0 -DdevelopmentVersion=1.1.1-SNAPSHOT
+```
+
+This sets the version, tags `vX.Y.Z`, moves on to the next snapshot and pushes. The tag makes GitHub Actions publish the
+image as `X.Y.Z`, `X.Y` and `X`, and create the GitHub release. Stop dev mode first, because this runs `clean`.
+
+Every push to `main` publishes `latest`. Nothing is published unless the tests pass and the whole Compose stack
+starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smoke.py`).
 
 ## How it's built
 

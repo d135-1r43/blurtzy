@@ -6,6 +6,13 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>quarkus</packaging>
 
+    <scm>
+        <connection>scm:git:https://github.com/d135-1r43/blurtzy.git</connection>
+        <developerConnection>scm:git:git@github.com:d135-1r43/blurtzy.git</developerConnection>
+        <url>https://github.com/d135-1r43/blurtzy</url>
+        <tag>HEAD</tag>
+    </scm>
+
     <properties>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <maven.compiler.release>25</maven.compiler.release>
@@ -14,6 +21,7 @@
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.version>4.0.2.1</quarkus.platform.version>
+        <release-plugin.version>3.3.1</release-plugin.version>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.6</surefire-plugin.version>
     </properties>
@@ -100,6 +108,17 @@
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <version>${quarkus.platform.version}</version>
                 <extensions>true</extensions>
+            </plugin>
+            <!-- `./mvnw release:prepare` sets the version, tags it vX.Y.Z and pushes; the tag is what
+                 publishes the image. This is the only version there is: frontend and backend ship in
+                 one jar. Nothing goes to a Maven repository, so `perform` only verifies the tag. -->
+            <plugin>
+                <artifactId>maven-release-plugin</artifactId>
+                <version>${release-plugin.version}</version>
+                <configuration>
+                    <tagNameFormat>v@{project.version}</tagNameFormat>
+                    <goals>verify</goals>
+                </configuration>
             </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
