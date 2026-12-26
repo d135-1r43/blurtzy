@@ -39,11 +39,11 @@ class DebugBotsTest {
 
     @Test
     void botsPlayARoundOnTheirOwn() throws Exception {
-        int quiz = given().header("X-Blurtzy-Owner", "debug-bots-test-owner").contentType(ContentType.JSON).body("""
-                {"title":"Bots","emoji":"🤖","questions":[
+        int quiz = given().auth().preemptive().basic("alice", "alice").contentType(ContentType.JSON).body("""
+                {"title":"Bots","questions":[
                   {"text":"One?","answers":["yes","no"],"correct":[0],"seconds":5}]}""")
                 .post("/api/quizzes").then().statusCode(201).extract().path("id");
-        JsonObject room = new JsonObject(given().header("X-Blurtzy-Owner", "debug-bots-test-owner")
+        JsonObject room = new JsonObject(given().auth().preemptive().basic("alice", "alice")
                 .contentType(ContentType.JSON).body("{\"quizId\":" + quiz + "}")
                 .post("/api/games").then().statusCode(201).extract().asString());
         var host = BasicWebSocketConnector.create().baseUri(base).path("/ws/" + room.getString("code"))

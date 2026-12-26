@@ -45,7 +45,7 @@ export default function Play() {
         <Creature look={{ body: 4, color: 5, face: 2 }} />
         <h1>{kicked ? 'Popped' : 'No room here'}</h1>
         <p>{error.text}</p>
-        <Link className="btn" to="/">Enter another code</Link>
+        <Link className="btn" to="/join">Enter another code</Link>
       </Stage>
     );
   }
@@ -118,7 +118,7 @@ export default function Play() {
       <Creature look={me.look} open={me.rank === 1} className="breathing" />
       <h1>{me.rank === 1 ? 'Champion of goo' : `Place ${me.rank}`}</h1>
       <p>{me.score.toLocaleString('en')} points among {state.playerCount} {state.playerCount === 1 ? 'player' : 'players'}</p>
-      <Link className="btn" to="/">Leave room</Link>
+      <Link className="btn" to="/join">Leave room</Link>
     </Stage>
   );
 }

@@ -13,21 +13,48 @@ A live quiz party game. One big screen, everyone else on their phone, and a lot 
 A right answer is worth 400 to 1,000 points depending on speed. Streaks add a fizz bonus of 100 per
 earlier right answer in a row, up to 500. The final question doubles everything. Scores never go below zero.
 
-## Run it
+Hosts create an account and keep as many private quizzes as they like. Players need no account, just the room code.
 
-Needs JDK 25+ and Node.
+## Run it for development
+
+Needs JDK 25+, Node and Docker.
 
 ```bash
 ./mvnw quarkus:dev
 ```
 
-Open <http://localhost:8080>, pick a quiz and let people scan the code. Phones must be on the same
-network; the lobby shows this computer's LAN address. macOS may ask to allow incoming connections.
+This also starts Postgres and Keycloak from `compose-devservices.yml`. Open <http://localhost:8080>, log in as
+`dev` with the password `blurtzy-dev`, or register (any address works, no mail is sent). Phones must be on the same network; the lobby shows
+this computer's LAN address. Host from `localhost`: the login only accepts that address in development.
+
+Development data lives in the Docker volume `blurtzy-dev_postgres`. Keycloak's admin console is at
+<http://localhost:8180/auth/admin> (admin / admin).
 
 ```bash
-./mvnw package                                # tests, then one app including the frontend
-java -jar target/quarkus-app/quarkus-run.jar  # http://localhost:8080
+./mvnw test   # starts its own throwaway Postgres, needs no Keycloak
 ```
+
+## Deploy
+
+You need a server with Docker and a domain pointing at it, with ports 80 and 443 open.
+
+```bash
+cp .env.example .env          # set PUBLIC_URL and the secrets
+docker compose up -d --build
+```
+
+That starts Caddy (automatic HTTPS), the app, Keycloak and Postgres. Only Caddy is reachable from outside.
+
+- **Try it locally first:** set `PUBLIC_URL=http://localhost:8088` and `HTTP_PORT=8088`.
+- **Mail:** without it, anyone can register with an address that isn't theirs, and nobody can reset a password. For a
+  public site set `MAIL_ENABLED=true` and the `SMTP_*` values before the first start.
+  People then enter only a username and address, and choose a password after opening the link in the mail.
+- **Admin console:** only reachable from the server itself. Open a tunnel with
+  `ssh -L 8180:localhost:8180 your-server`, then go to <http://localhost:8180/auth/admin>, user `admin`.
+- **Later changes:** `PUBLIC_URL`, `OIDC_CLIENT_SECRET` and the mail settings are copied into Keycloak when it first
+  starts. After that, change them in the admin console too.
+- **Backup:** `docker compose exec postgres pg_dumpall -U postgres > backup.sql` contains all accounts and quizzes.
+- **Update:** `git pull && docker compose up -d --build`. Running games end when the app restarts.
 
 ### Try it alone
 
@@ -41,7 +68,7 @@ You can also open `/play/CODE?seat=2` in another tab; each `seat` value is a sep
 | Setting | Meaning |
 | --- | --- |
 | `blurtzy.debug` | Shows the Debug menu. On in dev mode, off in production |
-| `blurtzy.public-url` | Address shown in the lobby, for Docker or a proxy |
+| `blurtzy.public-url` | Address shown in the lobby. `compose.yml` sets it from `PUBLIC_URL` |
 | `blurtzy.get-ready-ms` | How long a question shows before answers open |
 
 ## How it's built
@@ -49,27 +76,39 @@ You can also open `/play/CODE?seat=2` in another tab; each `seat` value is a sep
 - **`com.blurtzy.game`** holds the live rooms. Each `Game` is an in-memory state machine:
   lobby → get ready → answering → reveal → scoreboard → podium. The server owns time and score, and
   right answers are not sent to anyone before the reveal.
-- **`com.blurtzy.quiz`** stores quizzes in an H2 file under `./data`.
+- **`com.blurtzy.quiz`** stores quizzes in Postgres; Flyway creates the tables.
+- **`com.blurtzy.account`** connects sign-in and data. Every user is their own tenant: `OwnerResolver` gives Hibernate
+  the Keycloak user id, and Hibernate adds it to every quiz query. Resource code can't forget the check.
+- **Sign-in** runs on the server. Quarkus talks to Keycloak and keeps the tokens in an encrypted http-only cookie, so
+  no JavaScript ever sees them.
+- **`keycloak/`** has the realm and the login theme. Edit the theme in dev mode and reload the page to see it.
 - **`src/main/webui`** is the React app, served by Quinoa.
 - Sounds and music: [docs/SOUNDS.md](docs/SOUNDS.md).
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET/POST /api/quizzes`, `GET/PUT/DELETE /api/quizzes/{id}` | Quiz shelf and editor |
-| `POST /api/games` | Open a room, returns its code and host key |
+| `GET /api/auth/login`, `?prompt=create` | Sign in, or register |
+| `GET /api/auth/logout` | Sign out of Blurtzy and Keycloak |
+| `GET /api/me` | Who is signed in |
+| `GET/POST /api/quizzes`, `GET/PUT/DELETE /api/quizzes/{id}`, `POST /api/quizzes/{id}/copy` | The signed-in user's quizzes |
+| `POST /api/games` | Open a room for one of your quizzes, returns its code and host key |
 | `GET /api/games/{code}` | Does this room exist? |
 | `WS /ws/{code}` | The game. Client sends `host`, `join`, `answer`, `next`, `kick` and, in debug mode, `bots`; server sends full snapshots |
 
 ## Good to know
 
-- There are no accounts. Your browser keeps a secret that makes your quizzes yours; clearing site data
-  loses access to them.
+- The editor saves while you type. If a quiz was changed in another tab, it says so instead of overwriting it.
+- Editor shortcuts: Cmd/Ctrl+Enter starts the next question, Alt+Up/Down switches question, Alt+Shift+Up/Down moves
+  it, Alt+1 to 4 marks an answer right. Enter walks through the fields.
+- API calls without a session answer 499, which is how Quarkus tells JavaScript to sign in again.
 - Rooms live in memory: a restart ends running games, and the app runs as a single instance.
-- Before putting it on the open internet, add rate limiting and HTTPS.
+- There is no rate limiting yet, apart from Keycloak's own protection against password guessing.
 
 Guides: [WebSockets Next](https://quarkus.io/guides/websockets-next-reference),
 [REST](https://quarkus.io/guides/rest),
 [Panache](https://quarkus.io/guides/hibernate-orm-panache),
+[OpenID Connect](https://quarkus.io/guides/security-oidc-code-flow-authentication),
+[Hibernate multitenancy](https://quarkus.io/guides/hibernate-orm#multitenancy),
 [Quinoa](https://docs.quarkiverse.io/quarkus-quinoa/dev/index.html)
 
 ## Licence

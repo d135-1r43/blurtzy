@@ -24,8 +24,6 @@ import io.vertx.core.json.JsonObject;
 @QuarkusTest
 class GameFlowTest {
 
-    private static final String OWNER = "game-flow-test-owner";
-
     @TestHTTPResource("/")
     URI base;
 
@@ -75,12 +73,12 @@ class GameFlowTest {
     }
 
     private JsonObject room() {
-        int quiz = given().header("X-Blurtzy-Owner", OWNER).contentType(ContentType.JSON).body("""
-                {"title":"Flow","emoji":"🌊","questions":[
+        int quiz = given().auth().preemptive().basic("alice", "alice").contentType(ContentType.JSON).body("""
+                {"title":"Flow","questions":[
                   {"text":"One?","answers":["yes","no"],"correct":[0],"seconds":20},
                   {"text":"Two?","answers":["yes","no"],"correct":[1],"seconds":20}]}""")
                 .post("/api/quizzes").then().statusCode(201).extract().path("id");
-        return new JsonObject(given().header("X-Blurtzy-Owner", OWNER).contentType(ContentType.JSON)
+        return new JsonObject(given().auth().preemptive().basic("alice", "alice").contentType(ContentType.JSON)
                 .body("{\"quizId\":" + quiz + "}").post("/api/games").then().statusCode(201).extract().asString());
     }
 

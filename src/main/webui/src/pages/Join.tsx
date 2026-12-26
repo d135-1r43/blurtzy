@@ -1,0 +1,42 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
+import { playMusic, sfx } from '../audio';
+import { Creature } from '../ui/Creature';
+import { Stage } from '../ui/bits';
+
+/** Where players without a QR scanner type the room code. */
+export default function Join() {
+  const go = useNavigate();
+  const [code, setCode] = useState('');
+  const [problem, setProblem] = useState('');
+  useEffect(() => playMusic(null), []);
+
+  async function join(e: FormEvent) {
+    e.preventDefault();
+    const wanted = code.trim();
+    try {
+      if ((await api.exists(wanted)).exists) {
+        sfx('join');
+        go(`/play/${wanted}`);
+      } else {
+        setProblem(`No room called ${wanted}. Check the code on the big screen.`);
+      }
+    } catch {
+      setProblem('The server did not answer. Try again in a moment.');
+    }
+  }
+
+  return (
+    <Stage mood="lemon" className="center joinpage">
+      <Creature look={{ body: 4, color: 4, face: 5 }} open={code.length > 0} />
+      <form className="join" onSubmit={join}>
+        <label htmlFor="code">Room code</label>
+        <input id="code" value={code} maxLength={5} autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false}
+          placeholder="ZOBAL" onChange={(e) => { setCode(e.target.value.toUpperCase()); setProblem(''); }} />
+        <button className="btn big" disabled={!code.trim()}>Join room</button>
+      </form>
+      {problem && <p className="problem" role="alert">{problem}</p>}
+    </Stage>
+  );
+}

@@ -1,23 +1,23 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { api, type QuizSummary } from '../api';
-import { playMusic, sfx } from '../audio';
-import { Creature } from '../ui/Creature';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
+import { LOGIN, REGISTER } from '../api';
+import { playMusic } from '../audio';
+import { COLORS, Creature } from '../ui/Creature';
+import { Noisemaker } from '../ui/Noisemaker';
 import { Burst, Letters, Splatter, Stage } from '../ui/bits';
 import { powerAt, STAKES, useHold } from '../ui/useHold';
 
+const LANES = [
+  { name: 'Mia', score: '3,185', run: '66%', look: { body: 0, color: 3, face: 0 } },
+  { name: 'Tom', score: '2,903', run: '58%', look: { body: 5, color: 6, face: 4 } },
+  { name: 'Oma', score: '2,405', run: '46%', look: { body: 2, color: 0, face: 2 } },
+];
+
 export default function Home() {
-  const go = useNavigate();
-  const [quizzes, setQuizzes] = useState<QuizSummary[] | null>(null);
-  const [code, setCode] = useState('');
-  const [problem, setProblem] = useState('');
+  const signedIn = localStorage.getItem('blurtzy.signedIn') === 'yes';
   const [blurts, setBlurts] = useState<{ n: number; power: number }>({ n: 0, power: 0 });
   const { held, bind } = useHold((_, power) => setBlurts((b) => ({ n: b.n + 1, power })));
-
-  useEffect(() => {
-    playMusic(null);
-    api.quizzes().then(setQuizzes, () => setProblem('The quiz shelf did not load. Is the server running?'));
-  }, []);
+  useEffect(() => playMusic(null), []);
 
   // The mascot watches the pointer.
   const mascot = useRef<HTMLButtonElement>(null);
@@ -36,78 +36,100 @@ export default function Home() {
     return () => removeEventListener('pointermove', watch);
   }, []);
 
-  async function join(e: FormEvent) {
-    e.preventDefault();
-    const wanted = code.trim().toUpperCase();
-    if (!wanted) return;
-    try {
-      if ((await api.exists(wanted)).exists) {
-        sfx('join');
-        go(`/play/${wanted}`);
-      } else {
-        setProblem(`No room called ${wanted}. Check the code on the big screen.`);
-      }
-    } catch {
-      setProblem('The server did not answer. Try again in a moment.');
-    }
-  }
-
-  async function host(quiz: QuizSummary) {
-    sfx('pop');
-    try {
-      const room = await api.open(quiz.id);
-      localStorage.setItem(`blurtzy.host.${room.code}`, JSON.stringify(room));
-      go(`/host/${room.code}`);
-    } catch {
-      setProblem('That room did not open. Try again in a moment.');
-    }
-  }
-
+  const start = signedIn
+    ? <Link className="btn big" to="/quizzes">Open my quizzes</Link>
+    : <a className="btn big" href={REGISTER}>Create an account</a>;
   const ms = held?.ms ?? 0;
   return (
-    <Stage mood="pink" className="home">
+    <Stage mood="pink" className="landing">
+      <nav className="sitenav">
+        <Link className="btn small" to="/join">Join a game</Link>
+        {!signedIn && <a className="btn small" href={LOGIN}>Log in</a>}
+      </nav>
       {blurts.power === 2 && <Splatter key={blurts.n} amount={30} />}
-      <section className="hero">
-        <button ref={mascot} type="button" className={`mascot ${held ? `power${powerAt(held.ms)}` : ''}`} aria-label="Hold to inflate, let go to blurt" {...bind(0)}
-          style={{ transform: `scale(${1 + ms / 5500}, ${1 + ms / 7500})` }}>
-          <Creature key={blurts.n} className={blurts.n ? 'recoil' : ''} look={{ body: 0, color: 2, face: 0 }} open={!held} />
-          {blurts.n > 0 && <Burst key={`b${blurts.n}`} power={blurts.power} />}
-        </button>
-        <div>
-          <Letters text="Blurtzy" />
-          <p className="lede">The quiz where you hold your answer in. The longer you hold, the bigger the blurt, and the more it costs when you're wrong.</p>
-          <p className="stake" aria-live="polite">
-            {held ? `${STAKES[powerAt(ms)].name} ${STAKES[powerAt(ms)].times}` : blurts.n ? `${STAKES[blurts.power].name}!` : 'Hold the blob to try it'}
-          </p>
+
+      <section className="band">
+        <div className="hero">
+          <div className="try">
+            <button ref={mascot} type="button" className={`mascot ${held ? `power${powerAt(held.ms)}` : ''}`} aria-label="Hold to inflate, let go to blurt" {...bind(0)}
+              style={{ transform: `scale(${1 + ms / 5500}, ${1 + ms / 7500})` }}>
+              <Creature key={blurts.n} className={blurts.n ? 'recoil' : ''} look={{ body: 0, color: 2, face: 0 }} open={!held} />
+              {blurts.n > 0 && <Burst key={`b${blurts.n}`} power={blurts.power} />}
+            </button>
+            <p className="stake" aria-live="polite">
+              {held ? `${STAKES[powerAt(ms)].name} ${STAKES[powerAt(ms)].times}` : blurts.n ? `${STAKES[blurts.power].name}!` : 'Hold me, then let go'}
+            </p>
+          </div>
+          <div>
+            <Letters text="Blurtzy" />
+            <p className="lede">Live quizzes for a room full of people. You write the questions, everyone answers on their phone, and the bold ones win big or lose loudly.</p>
+            <div className="cta">{start}</div>
+            <p className="aside">Only the host needs an account. Players join with a code.</p>
+          </div>
         </div>
       </section>
 
-      <form className="join" onSubmit={join}>
-        <label htmlFor="code">Got a room code?</label>
-        <input id="code" value={code} maxLength={5} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-          placeholder="ZOBAL" onChange={(e) => { setCode(e.target.value.toUpperCase()); setProblem(''); }} />
-        <button className="btn" disabled={!code.trim()}>Join room</button>
-      </form>
-      {problem && <p className="problem" role="alert">{problem}</p>}
-
-      <section className="shelf">
-        <div className="shelf-head">
-          <h2>Host a game</h2>
-          <Link className="btn small" to="/make">Make a quiz</Link>
+      <section className="band mood-lemon">
+        <div className="step">
+          <div>
+            <h2>Write a quiz</h2>
+            <p>Type a question, two to four answers, and mark what's right. It saves as you go, and your quizzes stay private to your account.</p>
+          </div>
+          <div className="sheet" aria-hidden="true">
+            <b>What shape is wombat poo?</b>
+            <span><Noisemaker index={0} />Star</span>
+            <span className="is-right"><Noisemaker index={1} />Cube<small>Right</small></span>
+            <span><Noisemaker index={2} />Spiral</span>
+          </div>
         </div>
-        <ul>
-          {quizzes?.map((q, i) => (
-            <li key={q.id} style={{ '--i': i } as CSSProperties}>
-              <span className="emoji" aria-hidden="true">{q.emoji}</span>
-              <div>
-                <strong>{q.title}</strong>
-                <span>{q.questionCount} {q.questionCount === 1 ? 'question' : 'questions'}</span>
-              </div>
-              {q.mine && <Link className="btn small quiet" to={`/make/${q.id}`} aria-label={`Edit ${q.title}`}>Edit</Link>}
-              <button type="button" className="btn small" onClick={() => host(q)} aria-label={`Host ${q.title}`}>Host</button>
-            </li>
-          ))}
-        </ul>
+      </section>
+
+      <section className="band mood-lagoon">
+        <div className="step">
+          <div>
+            <h2>Shout the room code</h2>
+            <p>Put Blurtzy on the big screen. Everyone scans the code or types five letters, builds a creature, and they're in. No app, no sign-up.</p>
+          </div>
+          <div className="room" aria-hidden="true">
+            <p className="letters shout">ZOBAL</p>
+            <ul>{[0, 1, 3, 5, 4].map((body, i) => <li key={body}><Creature look={{ body, color: (i * 3 + 1) % 8, face: i }} open={i % 2 === 0} /></li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="band mood-tangerine">
+        <div className="step">
+          <div>
+            <h2>Hold it in, if you dare</h2>
+            <p>Tap an answer and you're safe. Keep holding and it swells: more points if you're right, points gone if you're wrong.</p>
+          </div>
+          <ol className="stakes">
+            {['No risk', '250 if wrong', '500 if wrong'].map((risk, i) => (
+              <li key={risk} style={{ '--i': i } as CSSProperties}><Noisemaker index={2} /><strong>{STAKES[i].times}</strong><span>{risk}</span></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="band mood-berry">
+        <div className="step">
+          <div>
+            <h2>Watch the scores gush</h2>
+            <p>After every question the goo races ahead, leaders get overtaken, and the final question counts double. Then the champion gets the crown.</p>
+          </div>
+          <ol className="lanes">
+            {LANES.map((l) => (
+              <li key={l.name} style={{ '--run': l.run, '--color': COLORS[l.look.color] } as CSSProperties}><div className="trail" /><Creature look={l.look} open /><b>{l.name} {l.score}</b></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="band mood-pink">
+        <div className="finale">
+          <h2>Your turn to ask the questions</h2>
+          <div className="cta">{start}</div>
+        </div>
       </section>
     </Stage>
   );

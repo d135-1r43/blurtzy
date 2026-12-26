@@ -18,40 +18,47 @@ export interface RoomState {
 }
 export interface RoomError { t: 'error'; reason: string; text: string }
 
-export interface QuizSummary { id: number; title: string; emoji: string; questionCount: number; mine: boolean }
+export interface QuizSummary { id: number; title: string; questionCount: number; ready: boolean; updatedAt: string }
 export interface Question { text: string; answers: string[]; correct: number[]; seconds: number; fact: string | null }
-export interface Draft { title: string; emoji: string; questions: Question[] }
+export interface Draft { title: string; questions: Question[]; version?: number }
+export interface Quiz extends Required<Draft> { id: number; updatedAt: string }
 
-/** crypto.randomUUID only exists on https and localhost, and phones join over plain http. */
-function randomToken() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
-}
+export const LOGIN = '/api/auth/login';
+export const REGISTER = '/api/auth/login?prompt=create';
+export const LOGOUT = '/api/auth/logout';
 
-function owner() {
-  let token = localStorage.getItem('blurtzy.owner');
-  if (!token) {
-    token = randomToken();
-    localStorage.setItem('blurtzy.owner', token);
-  }
-  return token;
+export class ApiError extends Error {
+  constructor(readonly status: number) { super(`The server answered with ${status}`); }
+  /** 499 is how Quarkus tells JavaScript that the session is gone. */
+  get signedOut() { return this.status === 499 || this.status === 401; }
+  get conflict() { return this.status === 409; }
 }
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method,
-    headers: { 'X-Blurtzy-Owner': owner(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { 'X-Requested-With': 'JavaScript', ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok) throw new Error(`${method} ${path} failed with ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status);
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 export const api = {
+  me: () => call<{ username: string }>('GET', '/me'),
   quizzes: () => call<QuizSummary[]>('GET', '/quizzes'),
-  quiz: (id: string) => call<Draft>('GET', `/quizzes/${id}`),
-  save: (draft: Draft, id?: string) =>
-    id ? call<QuizSummary>('PUT', `/quizzes/${id}`, draft) : call<QuizSummary>('POST', '/quizzes', draft),
-  remove: (id: string) => call<void>('DELETE', `/quizzes/${id}`),
+  quiz: (id: string) => call<Quiz>('GET', `/quizzes/${id}`),
+  create: (draft: Draft) => call<Quiz>('POST', '/quizzes', draft),
+  save: (id: string, draft: Draft) => call<Quiz>('PUT', `/quizzes/${id}`, draft),
+  copy: (id: number) => call<Quiz>('POST', `/quizzes/${id}/copy`),
+  remove: (id: number) => call<void>('DELETE', `/quizzes/${id}`),
   open: (quizId: number) => call<{ code: string; hostKey: string; joinBase: string }>('POST', '/games', { quizId }),
   exists: (code: string) => call<{ exists: boolean }>('GET', `/games/${encodeURIComponent(code)}`),
 };
+
+/** Opens a room for a quiz and returns the address of its big screen. */
+export async function openRoom(quizId: number) {
+  const room = await api.open(quizId);
+  localStorage.setItem(`blurtzy.host.${room.code}`, JSON.stringify(room));
+  return `/host/${room.code}`;
+}

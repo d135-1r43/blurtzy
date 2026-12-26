@@ -54,7 +54,7 @@ export default function Host() {
     return (
       <Stage mood="pink" className="center">
         <h1>{error ? 'This room is closed' : 'Opening the room'}</h1>
-        {error && <><p>{error.text}</p><Link className="btn" to="/">Back to the shelf</Link></>}
+        {error && <><p>{error.text}</p><Link className="btn" to="/quizzes">Back to my quizzes</Link></>}
       </Stage>
     );
   }
@@ -120,7 +120,7 @@ export default function Host() {
           <Splatter amount={70} />
           <h1>{state.title}</h1>
           <Podium players={state.players!} />
-          {bar(<Link className="btn big" to="/">Play another</Link>)}
+          {bar(<Link className="btn big" to="/quizzes">Play another</Link>)}
         </Stage>
       );
   } };
@@ -151,7 +151,7 @@ function Lobby({ state, joinBase, kick, footer }: { state: RoomState; joinBase: 
       <section className="invite">
         <div className="qr"><QRCodeSVG value={`${joinBase}/play/${state.code}`} size={220} fgColor="#2a1140" bgColor="#fff9fd" title="Scan to join" /></div>
         <div>
-          <p>Scan, or open <strong>{joinBase.replace(/^https?:\/\//, '')}</strong> and shout</p>
+          <p>Scan, or open <strong>{joinBase.replace(/^https?:\/\//, '')}/join</strong> and shout</p>
           <Letters className="shout" text={state.code} />
         </div>
       </section>
@@ -217,7 +217,7 @@ function headline([a, b]: Player[], first: boolean) {
   return gap <= 300 ? `${b.name} is only ${gap} behind ${a.name}` : `${a.name} is still on top`;
 }
 
-/** Goo race: shows the old standings, then every lane gushes to its new score and the lanes swap places. */
+/** Goo race: shows the old standings, then everyone dashes to their new score, dripping goo, and the lanes swap places. */
 function Race({ players, first }: { players: Player[]; first: boolean }) {
   const top = players.slice(0, 7);
   const [gushed, setGushed] = useState(false);
@@ -239,11 +239,12 @@ function Race({ players, first }: { players: Player[]; first: boolean }) {
           const shown = gushed ? p.score : before;
           const climbed = first ? 0 : p.previousRank - p.rank;
           return (
-            <li key={p.id} style={{ '--row': gushed ? i : old.indexOf(p), '--i': i, '--run': shown / best, '--color': COLORS[p.look.color], '--fizz': p.look.color === 7 ? COLORS[0] : '#fff' } as React.CSSProperties}>
-              <div className="goo">
+            <li key={p.id} style={{ '--row': gushed ? i : old.indexOf(p), '--i': i, '--run': shown / best, '--color': COLORS[p.look.color] } as React.CSSProperties}>
+              <div className="plate">
                 <span className="rank"><Bump value={gushed ? p.rank : p.previousRank} /></span>
                 <strong>{p.name}</strong>
               </div>
+              <div className="trail" />
               <div className={`rider ${gushed && climbed > 0 ? 'climbed' : ''} ${gushed && p.gain < 0 ? 'slipped' : ''}`}>
                 <Creature look={p.look} open={gushed && p.gain > 0} />
                 {gushed && p.rank === 1 && p.score > 0 && (

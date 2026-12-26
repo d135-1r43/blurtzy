@@ -1,0 +1,82 @@
+@font-face { font-family: 'Lilita One'; src: url('../fonts/lilita-one.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Nunito Variable'; src: url('../fonts/nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+
+:root {
+  --ink: #2a1140;
+  --milk: #fff9fd;
+  --pink: #ff7dbd;
+  --lemon: #ffe45c;
+  --boing: cubic-bezier(.3, 1.9, .5, 1);
+  --drips: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='90'%3E%3Cpath d='M0 0H420V26C402 26 402 52 384 52S368 30 350 30 336 84 316 84 298 34 280 34 264 46 248 46 232 26 212 26 198 68 178 68 160 28 142 28 128 40 112 40 98 24 80 24 64 76 44 76 24 26 0 26Z'/%3E%3C/svg%3E");
+  --pf-v5-global--FontFamily--text: 'Nunito Variable', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Lilita One', system-ui, sans-serif;
+}
+
+.login-pf body, body#keycloak-bg { background: var(--pink); color: var(--ink); font: 700 1.0625rem/1.45 'Nunito Variable', system-ui, sans-serif; min-height: 100dvh; }
+body::before { content: ''; position: fixed; z-index: 0; inset: 0 0 auto; height: 90px; background: var(--lemon); -webkit-mask: var(--drips) repeat-x; mask: var(--drips) repeat-x; transform-origin: top; animation: ooze 5s ease-in-out infinite; }
+
+.pf-v5-c-login { position: relative; min-height: 100dvh; padding: 6rem 1rem 2rem; display: grid; align-items: center; background: none; }
+.pf-v5-c-login__container { display: block; width: min(100%, 28rem); max-width: none; margin: 0 auto; padding: 0; }
+
+.pf-v5-c-login__header { display: flex; align-items: flex-end; justify-content: center; gap: .75rem; margin: 0; padding: 0 1rem; color: var(--ink); }
+#kc-header #kc-header-wrapper { margin: 0; padding: 0 0 .9rem; font: 400 3.5rem/1 'Lilita One', system-ui, sans-serif; letter-spacing: .012em; text-transform: none; color: var(--ink) !important; white-space: nowrap; }
+#blob { width: 7rem; margin-bottom: -.45rem; overflow: visible; }
+#blob .bod { transform-box: fill-box; transform-origin: 50% 100%; animation: squish 2.6s ease-in-out infinite; }
+#blob .pupil { transform: translate(var(--x, 0), var(--y, 0)); transition: transform .12s; }
+#blob .shut, #blob.shy .open { display: none; }
+#blob.shy .shut { display: inline; }
+
+.pf-v5-c-login__main { margin: 0; border: 4px solid var(--ink); border-radius: 2.25rem; background: var(--milk); box-shadow: 0 8px 0 var(--ink); overflow: hidden; }
+.pf-v5-c-login__main-header { display: block; padding: 1.6rem 1.75rem .5rem; border: 0; }
+#kc-page-title { font: 400 1.875rem/1.1 'Lilita One', system-ui, sans-serif; letter-spacing: .012em; color: var(--ink); }
+.pf-v5-c-login__main-body { padding: .75rem 1.75rem 1.75rem; }
+.pf-v5-c-login__main-footer { padding: 0; }
+.pf-v5-c-login__main-footer-band { margin: 0; padding: .9rem 0 0; border: 0; background: none; font-size: 1.0625rem; text-align: center; }
+
+.pf-v5-c-form { --pf-v5-c-form--GridGap: 1.1rem; }
+.pf-v5-c-form__label, .pf-v5-c-form__label-text { font-size: 1.0625rem; font-weight: 800; color: var(--ink); }
+.pf-v5-c-form__label-required, .subtitle { display: none; }
+
+.pf-v5-c-form-control { --pf-v5-c-form-control--BackgroundColor: transparent; background: transparent; }
+.pf-v5-c-form-control::before, .pf-v5-c-form-control::after { display: none; }
+.pf-v5-c-form-control > input { min-height: 3rem; padding: .55rem 1rem; border: 4px solid var(--ink); border-radius: 1.2rem; background: #fff; color: var(--ink); font: 600 1.0625rem/1.3 'Nunito Variable', system-ui, sans-serif; outline-offset: 2px; }
+.pf-v5-c-form-control > input[aria-invalid='true'] { background: #ffe0ef; }
+.pf-v5-c-input-group { align-items: stretch; }
+.pf-v5-c-input-group .pf-v5-c-form-control > input { border-radius: 1.2rem 0 0 1.2rem; border-right-width: 0; }
+.pf-v5-c-button.pf-m-control { height: 100%; min-width: 3.25rem; border: 4px solid var(--ink); border-radius: 0 1.2rem 1.2rem 0; background: var(--lemon); color: var(--ink); }
+.pf-v5-c-button.pf-m-control::after { display: none; }
+input:-webkit-autofill { box-shadow: inset 0 0 0 5rem #fff6c2; -webkit-text-fill-color: var(--ink); }
+
+.pf-v5-c-check__label { font-weight: 700; color: var(--ink); }
+.pf-v5-c-check { align-items: center; margin-top: .25rem; }
+.pf-v5-c-check__input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--ink); }
+
+.pf-v5-c-button.pf-m-primary, .pf-v5-c-button.pf-m-secondary {
+  min-height: 3.25rem; padding: .6rem 1.5rem; border: 4px solid var(--ink); border-radius: 2rem 1.6rem 2rem 1.7rem; background: var(--pink); color: var(--ink);
+  font: 400 1.375rem/1.1 'Lilita One', system-ui, sans-serif; letter-spacing: .02em; box-shadow: 0 6px 0 var(--ink); transition: transform .18s var(--boing), box-shadow .18s;
+}
+.pf-v5-c-button.pf-m-secondary { background: var(--milk); }
+.pf-v5-c-button.pf-m-primary::after, .pf-v5-c-button.pf-m-secondary::after { display: none; }
+.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-secondary:hover { transform: translateY(-2px) rotate(-1deg) scale(1.02); color: var(--ink); }
+.pf-v5-c-button.pf-m-primary:active, .pf-v5-c-button.pf-m-secondary:active { transform: translateY(6px) scale(1.03, .94); box-shadow: 0 0 0 var(--ink); }
+.pf-v5-c-form__actions { padding-bottom: 6px; }
+
+a, .pf-v5-c-button.pf-m-link { color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--ink); text-decoration-thickness: 3px; }
+:focus-visible { outline: 4px solid var(--ink) !important; outline-offset: 3px; }
+
+/* The password field and its eye button are one control, so they share one focus ring */
+.pf-v5-c-input-group { border-radius: 1.2rem; }
+.pf-v5-c-input-group:has(input:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
+.pf-v5-c-input-group input:focus-visible { outline: none !important; }
+.pf-v5-c-input-group .pf-m-control:focus-visible { outline-offset: -8px; }
+
+.pf-v5-c-alert { padding: .7rem 1rem; border: 0; border-radius: 1rem; background: var(--ink); color: var(--milk); box-shadow: none; animation: shake .4s linear; }
+.pf-v5-c-alert__title, .pf-v5-c-alert__icon { color: var(--milk); font-weight: 700; }
+.pf-v5-c-helper-text__item-text.pf-m-error { color: #a3005c; font-weight: 800; }
+
+@keyframes ooze { 50% { transform: scaleY(1.14); } }
+@keyframes squish { 50% { transform: scale(1.05, .94); } }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@media (max-width: 30rem) { #kc-header-wrapper { font-size: 2.75rem; } #blob { width: 5.5rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

@@ -8,18 +8,21 @@ import java.util.Optional;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.resteasy.reactive.ResponseStatus;
-import org.jboss.resteasy.reactive.RestHeader;
 
 import com.blurtzy.quiz.Quiz;
-import com.blurtzy.quiz.QuizResource;
+import com.blurtzy.quiz.Question;
 
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.core.UriInfo;
 
 @Path("/api/games")
@@ -41,14 +44,17 @@ public class GameResource {
     }
 
     @POST
+    @Authenticated
     @ResponseStatus(201)
-    public Opened open(@jakarta.validation.Valid @NotNull Open request, @RestHeader(QuizResource.OWNER) String owner,
-            @Context UriInfo uri) {
+    public Opened open(@Valid @NotNull Open request, @Context UriInfo uri) {
         Quiz quiz = Quiz.findById(request.quizId());
-        if (quiz == null || (quiz.ownerToken != null && !quiz.ownerToken.equals(owner))) {
+        if (quiz == null) {
             throw new NotFoundException();
         }
-        Game game = games.open(quiz.title, quiz.questions);
+        if (!quiz.ready()) {
+            throw new ClientErrorException("This quiz still has incomplete questions", Status.CONFLICT);
+        }
+        Game game = games.open(quiz.displayTitle(), quiz.questions.stream().map(Question::tidy).toList());
         return new Opened(game.code, game.hostKey, joinBase(uri));
     }
 
