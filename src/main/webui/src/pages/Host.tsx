@@ -1,0 +1,280 @@
+import { QRCodeSVG } from 'qrcode.react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import type { Player, RoomState } from '../api';
+import { playMusic, preloadMusic, sfx, type Theme } from '../audio';
+import { useRemaining, useRoom } from '../room';
+import { COLORS, Creature } from '../ui/Creature';
+import { Noisemaker } from '../ui/Noisemaker';
+import { Bump, Letters, MuteButton, Rolling, Splatter, Stage, Words } from '../ui/bits';
+
+const MUSIC: Record<RoomState['phase'], Theme> = {
+  LOBBY: 'lobby', GET_READY: 'question', ANSWERING: 'question', REVEAL: 'scores', SCOREBOARD: 'scores', PODIUM: 'podium',
+};
+
+export default function Host() {
+  const code = useParams().code!.toUpperCase();
+  const room = useMemo(() => {
+    const saved = localStorage.getItem(`blurtzy.host.${code}`);
+    return saved ? (JSON.parse(saved) as { hostKey: string; joinBase: string }) : null;
+  }, [code]);
+  const { state, error, online, send } = useRoom(code, () => ({ t: 'host', key: room?.hostKey ?? '' }));
+  const remaining = useRemaining(state);
+  const [phones, setPhones] = useState<string[]>([]);
+  const phase = state?.phase;
+
+  useEffect(() => {
+    if (phase) playMusic(MUSIC[phase]);
+    if (phase === 'GET_READY') sfx('ready');
+    if (phase === 'REVEAL') sfx('times-up');
+    if (phase === 'SCOREBOARD') sfx('scores');
+    if (phase !== 'PODIUM') return;
+    sfx('drumroll');
+    const id = setTimeout(() => sfx('champion'), 3500);
+    return () => clearTimeout(id);
+  }, [phase]);
+  useEffect(() => {
+    preloadMusic();
+    return () => playMusic(null);
+  }, []);
+
+  const count = state?.playerCount ?? 0;
+  const before = useRef(0);
+  useEffect(() => {
+    if (phase === 'LOBBY' && count !== before.current) sfx(count > before.current ? 'join' : 'leave');
+    before.current = count;
+  }, [count, phase]);
+
+  const second = Math.ceil(remaining / 1000);
+  useEffect(() => {
+    if (phase === 'ANSWERING' && second > 0 && second <= 5) sfx('tick');
+  }, [phase, second]);
+
+  if (error || !state) {
+    return (
+      <Stage mood="pink" className="center">
+        <h1>{error ? 'This room is closed' : 'Opening the room'}</h1>
+        {error && <><p>{error.text}</p><Link className="btn" to="/">Back to the shelf</Link></>}
+      </Stage>
+    );
+  }
+
+  const next = (label: string, disabled = false) => (
+    <button type="button" className="btn big" key={state.phase} autoFocus disabled={disabled} onClick={() => { sfx('pop'); send({ t: 'next' }); }}>{label}</button>
+  );
+  const bar = (action?: React.ReactNode) => (
+    <footer className="hostbar">
+      <span className="roomcode">{code}</span>
+      <span>{online ? state.title : 'Connection lost, reconnecting'}</span>
+      <MuteButton />
+      {action}
+    </footer>
+  );
+  const last = state.index === state.total - 1;
+
+  const screen = () => { switch (state.phase) {
+    case 'LOBBY':
+      return <Lobby state={state} joinBase={room?.joinBase ?? location.origin} kick={(id) => send({ t: 'kick', id })}
+        footer={bar(next(count ? `Start with ${count}` : 'Waiting for players', !count))} />;
+    case 'GET_READY':
+      return (
+        <Stage mood="lagoon" scene={state.phase + state.index} className="host ready">
+          <p className="progress">Question {state.index + 1} of {state.total}</p>
+          <h1 className="question"><Words text={state.question!.text} /></h1>
+          {state.doublePoints && <p className="stake double">Final question. Everything counts double, losses too.</p>}
+          <Creature className="breathing" look={{ body: 4, color: 0, face: 1 }} />
+          {bar(next('Open answers'))}
+        </Stage>
+      );
+    case 'ANSWERING':
+      return (
+        <Stage mood="lagoon" className="host">
+          <h1 className="question">{state.question!.text}</h1>
+          <div className="pressure">
+            <Gauge fraction={remaining / state.totalMs} second={second} />
+            <p><strong><Bump value={state.answered ?? 0} /></strong> of {count} blurted</p>
+          </div>
+          <Answers state={state} />
+          {bar(next('Close answers'))}
+        </Stage>
+      );
+    case 'REVEAL':
+      return (
+        <Stage mood="lagoon" className="host">
+          <h1 className="question">{state.question!.text}</h1>
+          <p className="fact">{state.question!.fact}</p>
+          <Answers state={state} />
+          {bar(next(last ? 'Crown the champion' : 'Show scores'))}
+        </Stage>
+      );
+    case 'SCOREBOARD':
+      return (
+        <Stage mood="tangerine" scene={state.phase + state.index} className="host">
+          <Race key={state.index} players={state.players!} first={state.index === 0} />
+          {bar(next(state.index + 2 === state.total ? 'Final question' : 'Next question'))}
+        </Stage>
+      );
+    case 'PODIUM':
+      return (
+        <Stage mood="berry" scene={state.phase + state.index} className="host">
+          <Splatter amount={70} />
+          <h1>{state.title}</h1>
+          <Podium players={state.players!} />
+          {bar(<Link className="btn big" to="/">Play another</Link>)}
+        </Stage>
+      );
+  } };
+
+  if (!state.debug) return screen();
+  return (
+    <div className="debugroom">
+      <div className="debughost">
+        {screen()}
+        <details className="debug">
+          <summary>Debug</summary>
+          {[1, 5, 25].map((n) => (
+            <button key={n} type="button" className="btn small" onClick={() => send({ t: 'bots', count: n })}>Add {n} {n === 1 ? 'bot' : 'bots'}</button>
+          ))}
+          <button type="button" className="btn small" onClick={() => send({ t: 'bots', count: 0 })}>Remove bots</button>
+          <button type="button" className="btn small" onClick={() => setPhones([...phones, crypto.getRandomValues(new Uint32Array(1))[0].toString(36)])}>Add a phone</button>
+          {phones.length > 0 && <button type="button" className="btn small" onClick={() => setPhones(phones.slice(0, -1))}>Hide a phone</button>}
+        </details>
+      </div>
+      {phones.map((seat, i) => <iframe key={seat} title={`Phone ${i + 1}`} src={`/play/${code}?seat=${seat}`} />)}
+    </div>
+  );
+}
+
+function Lobby({ state, joinBase, kick, footer }: { state: RoomState; joinBase: string; kick: (id: string) => void; footer: React.ReactNode }) {
+  return (
+    <Stage mood="lemon" className="host lobby">
+      <section className="invite">
+        <div className="qr"><QRCodeSVG value={`${joinBase}/play/${state.code}`} size={220} fgColor="#2a1140" bgColor="#fff9fd" title="Scan to join" /></div>
+        <div>
+          <p>Scan, or open <strong>{joinBase.replace(/^https?:\/\//, '')}</strong> and shout</p>
+          <Letters className="shout" text={state.code} />
+        </div>
+      </section>
+      <ul className="crowd" aria-label="Players">
+        {state.players!.length === 0 && <li className="empty">The goo is warm. Nobody has jumped in yet.</li>}
+        {[...state.players!].sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
+          <li key={p.id} className={p.connected ? '' : 'away'}>
+            <button type="button" onClick={() => kick(p.id)} title={`Remove ${p.name}`} aria-label={`Remove ${p.name}`}>
+              <Creature look={p.look} calm={state.players!.length > 40} />
+              <span>{p.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {footer}
+    </Stage>
+  );
+}
+
+/** A creature under pressure: it swells as time runs out. */
+function Gauge({ fraction, second }: { fraction: number; second: number }) {
+  return (
+    <div className={`gauge ${second <= 5 ? 'panic' : ''}`} role="timer" aria-label={`${second} seconds left`}>
+      <div className="swell" style={{ transform: `scale(${0.62 + (1 - fraction) * 0.38})` }}>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /></svg>
+      </div>
+      <Bump value={second} />
+    </div>
+  );
+}
+
+function Answers({ state }: { state: RoomState }) {
+  const { answers = [], correct } = state.question!;
+  const most = Math.max(1, ...(state.counts ?? []));
+  return (
+    <ol className={`answers n${answers.length}`}>
+      {answers.map((text, i) => {
+        const verdict = correct ? (correct.includes(i) ? 'yes' : 'no') : '';
+        return (
+          <li key={i} className={`answer a${i} ${verdict}`} style={{ '--i': i } as React.CSSProperties}>
+            <Noisemaker index={i} loud={verdict === 'yes'} />
+            <span className="text">{text}</span>
+            {state.counts && (
+              <span className="votes">
+                {verdict === 'yes' && <b>Right</b>} {state.counts[i]}
+                <i style={{ width: `${(state.counts[i] / most) * 100}%` }} />
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** One line of commentary about the top of the table. */
+function headline([a, b]: Player[], first: boolean) {
+  if (!a.score) return 'Nobody has a point yet';
+  if (b?.score === a.score) return `${a.name} and ${b.name} are tied`;
+  if (first) return `${a.name} strikes first`;
+  if (a.previousRank > 1) return `${a.name} takes the lead`;
+  const gap = b ? a.score - b.score : Infinity;
+  return gap <= 300 ? `${b.name} is only ${gap} behind ${a.name}` : `${a.name} is still on top`;
+}
+
+/** Goo race: shows the old standings, then every lane gushes to its new score and the lanes swap places. */
+function Race({ players, first }: { players: Player[]; first: boolean }) {
+  const top = players.slice(0, 7);
+  const [gushed, setGushed] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setGushed(true);
+      sfx('fizz');
+    }, 1300);
+    return () => clearTimeout(id);
+  }, []);
+  const old = [...top].sort((a, b) => a.previousRank - b.previousRank);
+  const best = Math.max(1, ...top.map((p) => Math.max(p.score, p.score - p.gain)));
+  return (
+    <>
+      <h1 className="headline" key={String(gushed)} aria-live="polite"><Words text={gushed ? headline(players, first) : 'Scores'} /></h1>
+      <ol className={`race ${gushed ? 'gushed' : ''}`} style={{ '--rows': Math.max(4, top.length) } as React.CSSProperties}>
+        {top.map((p, i) => {
+          const before = p.score - p.gain;
+          const shown = gushed ? p.score : before;
+          const climbed = first ? 0 : p.previousRank - p.rank;
+          return (
+            <li key={p.id} style={{ '--row': gushed ? i : old.indexOf(p), '--i': i, '--run': shown / best, '--color': COLORS[p.look.color], '--fizz': p.look.color === 7 ? COLORS[0] : '#fff' } as React.CSSProperties}>
+              <div className="goo">
+                <span className="rank"><Bump value={gushed ? p.rank : p.previousRank} /></span>
+                <strong>{p.name}</strong>
+              </div>
+              <div className={`rider ${gushed && climbed > 0 ? 'climbed' : ''} ${gushed && p.gain < 0 ? 'slipped' : ''}`}>
+                <Creature look={p.look} open={gushed && p.gain > 0} />
+                {gushed && p.rank === 1 && p.score > 0 && (
+                  <svg className="crown" viewBox="0 0 60 40" aria-label="Leader"><path d="M5 35 3 9l15 12L30 4l12 17L57 9l-2 26Z" /></svg>
+                )}
+              </div>
+              <div className="tally">
+                <span className="score"><Rolling from={before} to={shown} /></span>
+                {gushed && p.gain !== 0 && <span className={`chip ${p.gain < 0 ? 'loss' : ''}`}>{p.gain > 0 ? '+' : '−'}{Math.abs(p.gain).toLocaleString('en')}</span>}
+                {gushed && climbed > 0 && <span className="chip up">Up {climbed}</span>}
+                {gushed && p.streak > 1 && <span className="chip hot">{p.streak} in a row</span>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
+function Podium({ players }: { players: Player[] }) {
+  const order = [1, 0, 2].filter((i) => players[i]);
+  return (
+    <ol className="podium">
+      {order.map((i) => (
+        <li key={players[i].id} className={`place p${i}`}>
+          <Creature look={players[i].look} open={i === 0} />
+          <strong>{players[i].name}</strong>
+          <div className="block"><b>{players[i].rank}</b><span>{players[i].score.toLocaleString('en')}</span></div>
+        </li>
+      ))}
+    </ol>
+  );
+}

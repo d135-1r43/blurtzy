@@ -1,0 +1,16 @@
+{
+  "pop": "pop.mp3",
+  "join": "join.mp3",
+  "leave": "leave.mp3",
+  "blurt-small": "blurt-small.mp3",
+  "blurt-big": "blurt-big.mp3",
+  "blurt-mega": "blurt-mega.mp3",
+  "ready": "ready.mp3",
+  "tick": "tick.mp3",
+  "times-up": "times-up.mp3",
+  "right": "right.mp3",
+  "fizz": "fizz.mp3",
+  "scores": "scores.mp3",
+  "drumroll": "drumroll.mp3",
+  "champion": "champion.mp3"
+}
