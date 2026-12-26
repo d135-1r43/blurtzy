@@ -2,7 +2,7 @@
 #   Build pack "Docker Compose", with "Preserve repository during deployment" switched on,
 #   because the files mounted from ./deploy and ./keycloak must be on the server.
 #   Domains go on the caddy service: https://blurtzy.com,https://www.blurtzy.com
-# Variables: see .env.example. Data: /opt/blurtzy/db. For any other server use compose.yml.
+# Coolify generates every SERVICE_PASSWORD_*. The other variables: see .env.example. Data: /opt/blurtzy/db. For any other server use compose.yml.
 services:
   # Traefik handles HTTPS; Caddy only decides which paths are public
   caddy:
@@ -28,9 +28,9 @@ services:
       BLURTZY_PUBLIC_URL: ${PUBLIC_URL}
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/blurtzy
       QUARKUS_DATASOURCE_USERNAME: blurtzy
-      QUARKUS_DATASOURCE_PASSWORD: ${BLURTZY_DB_PASSWORD:?}
+      QUARKUS_DATASOURCE_PASSWORD: ${SERVICE_PASSWORD_64_BLURTZYDB}
       QUARKUS_OIDC_AUTH_SERVER_URL: http://keycloak:8080/auth/realms/blurtzy
-      QUARKUS_OIDC_CREDENTIALS_SECRET: ${OIDC_CLIENT_SECRET:?}
+      QUARKUS_OIDC_CREDENTIALS_SECRET: ${SERVICE_PASSWORD_64_OIDC}
       QUARKUS_OIDC_CONNECTION_DELAY: 60S
       # Only Caddy reaches the app, so its forwarding headers can be trusted
       QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING: "true"
@@ -53,11 +53,11 @@ services:
     ports: ["127.0.0.1:${KEYCLOAK_ADMIN_PORT:-8180}:8080"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${SERVICE_PASSWORD_64_KEYCLOAKADMIN}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
       KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_DB_PASSWORD: ${SERVICE_PASSWORD_64_KEYCLOAKDB}
       KC_HOSTNAME: ${PUBLIC_URL}/auth
       KC_HOSTNAME_ADMIN: http://localhost:${KEYCLOAK_ADMIN_PORT:-8180}/auth
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
@@ -68,7 +68,7 @@ services:
       KC_HEALTH_ENABLED: "true"
       # Filled into keycloak/realm-blurtzy.json when the realm is first created
       PUBLIC_URL: ${PUBLIC_URL}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_CLIENT_SECRET: ${SERVICE_PASSWORD_64_OIDC}
       MAIL_ENABLED: ${MAIL_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-localhost}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -92,9 +92,9 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
-      BLURTZY_DB_PASSWORD: ${BLURTZY_DB_PASSWORD}
-      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_POSTGRES}
+      BLURTZY_DB_PASSWORD: ${SERVICE_PASSWORD_64_BLURTZYDB}
+      KEYCLOAK_DB_PASSWORD: ${SERVICE_PASSWORD_64_KEYCLOAKDB}
     volumes:
       - /opt/blurtzy/db:/var/lib/postgresql
       - ./deploy/create-databases.sh:/docker-entrypoint-initdb.d/create-databases.sh:ro
