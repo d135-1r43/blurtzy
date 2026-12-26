@@ -137,6 +137,8 @@ class GameFlowTest {
 
         adaAgain.send(answer(0, 1, 0)); // stale question index, must be ignored
         adaAgain.send(answer(1, 1, 0));
+        // Wait until it counts: the host's message takes another connection and could overtake it
+        adaAgain.await(m -> m.containsKey("me") && m.getJsonObject("me").getInteger("choice") != null);
         host.send(msg("next")); // host closes the question without Bo
         JsonObject last = adaAgain.phase("REVEAL").getJsonObject("me");
         assertTrue(last.getBoolean("right"));
