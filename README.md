@@ -72,6 +72,7 @@ That starts Caddy (automatic HTTPS), the app, Keycloak and Postgres. Only Caddy 
 - **Backup:** `docker compose exec postgres pg_dumpall -U postgres > backup.sql` contains all accounts and quizzes.
 - **Version:** `BLURTZY_VERSION` in `.env` picks the image from `ghcr.io/d135-1r43/blurtzy` (amd64 and arm64).
 - **Update:** `git pull && docker compose pull && docker compose up -d`. Running games end when the app restarts.
+- **Behind Coolify:** `compose.coolify.yml` leaves HTTPS to Coolify's proxy; its header lists the settings it needs.
 - **Your own build:** `docker build -t ghcr.io/d135-1r43/blurtzy:local .`, then `BLURTZY_VERSION=local`.
 
 ## Release
