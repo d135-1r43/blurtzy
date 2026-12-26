@@ -28,7 +28,7 @@ export default function Home() {
       const x = e.clientX - box.left - box.width / 2;
       const y = e.clientY - box.top - box.height / 2;
       const far = Math.hypot(x, y) || 1;
-      const reach = Math.min(1, far / 120) * 4;
+      const reach = Math.min(1, far / 120) * 2.6;
       mascot.current!.style.setProperty('--lookx', `${(x / far) * reach}px`);
       mascot.current!.style.setProperty('--looky', `${(y / far) * reach}px`);
     };

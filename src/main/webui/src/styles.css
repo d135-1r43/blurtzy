@@ -240,7 +240,7 @@ textarea { resize: vertical; display: block; }
 .alive .eyes { transform-origin: 50% 50%; animation: blink calc(var(--pace) * 1.9) var(--late) infinite; }
 .alive .pupil { animation: glance calc(var(--pace) * 2.7) var(--late) infinite; }
 .alive .mouth { transform-origin: 50% 50%; animation: gab .5s ease-in-out infinite; }
-.mascot .pupil { animation: none; transform: translate(var(--lookx, 0), var(--looky, 0)); }
+.mascot .pupil { transition: transform .12s ease-out; animation: none; transform: translate(var(--lookx, 0), var(--looky, 0)); }
 
 .noisemaker .toy { transform-box: fill-box; transform-origin: 50% 60%; }
 .loud .toy { animation: ring .45s ease-in-out infinite; }
@@ -259,6 +259,10 @@ textarea { resize: vertical; display: block; }
 .join { animation: squash-in .6s var(--boing) .45s backwards; }
 .problem { animation: shake .4s linear; }
 .mascot, .fidget { position: relative; }
+.mascot .line { stroke-width: 3.75; }
+/* Keyboard focus hugs the creature's outline instead of drawing a box around it */
+:is(.mascot, .fidget):focus-visible { outline: none; }
+:is(.mascot, .fidget):focus-visible .creature { filter: drop-shadow(4px 0 var(--milk)) drop-shadow(-4px 0 var(--milk)) drop-shadow(0 4px var(--milk)) drop-shadow(0 -4px var(--milk)); }
 .mascot.power2 .creature, .pad .power2 .noisemaker { animation: tremble .1s linear infinite; }
 
 .qr { animation: squash-in .6s var(--boing) .3s backwards; }
