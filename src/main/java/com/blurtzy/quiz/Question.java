@@ -19,7 +19,7 @@ public record Question(
         @NotNull @Size(max = 160) String text,
         @NotNull @Size(min = 2, max = 4) List<@NotNull @Size(max = 80) String> answers,
         @NotNull @Size(max = 4) List<@NotNull @Min(0) @Max(3) Integer> correct,
-        @Min(5) @Max(120) int seconds,
+        @NotNull @Min(5) @Max(120) int seconds,
         @Size(max = 200) String fact) {
 
     @JsonIgnore

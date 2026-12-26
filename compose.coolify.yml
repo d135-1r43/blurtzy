@@ -66,6 +66,8 @@ services:
       KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
       KC_PROXY_HEADERS: xforwarded
       KC_HEALTH_ENABLED: "true"
+      # AI assistants sign in without being registered first, for the MCP server only
+      KC_FEATURES: cimd,resource-indicators
       # Filled into keycloak/realm-blurtzy.json when the realm is first created
       PUBLIC_URL: ${PUBLIC_URL}
       OIDC_CLIENT_SECRET: ${SERVICE_PASSWORD_64_OIDC}

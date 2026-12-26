@@ -59,6 +59,18 @@ check("visitors have no quizzes", visitor.api("GET", "/quizzes")[0], 499)
 for private in ("/auth/admin/", "/auth/admin/realms", "/auth/metrics", "/q/health"):
     check(f"{private} is not public", visitor.open(private)[0], 404)
 
+request = urllib.request.Request(BASE + "/mcp", data=b"{}", headers={"Content-Type": "application/json"})
+try:
+    urllib.request.urlopen(request, timeout=20)
+    sys.exit("FAILED: /mcp answers without a token")
+except urllib.error.HTTPError as error:
+    pointer = re.search('resource_metadata="([^"]+)"', error.headers.get("WWW-Authenticate", ""))
+    check("assistants must sign in", (error.code, bool(pointer)), (401, True))
+resource = json.loads(visitor.open(pointer.group(1))[1])
+check("assistants learn where", resource, {"resource": BASE + "/mcp", "authorization_servers": [BASE + "/auth/realms/blurtzy"]})
+sign_in = json.loads(visitor.open(resource["authorization_servers"][0] + "/.well-known/openid-configuration")[1])
+check("assistants need no registration", sign_in.get("client_id_metadata_document_supported"), True)
+
 alice.register()
 bob.register()
 status, quiz = alice.api("POST", "/quizzes", QUIZ)

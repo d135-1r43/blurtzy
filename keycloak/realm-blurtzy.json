@@ -57,6 +57,50 @@
       }
     }
   ],
+  "clientProfiles": {
+    "profiles": [
+      {
+        "name": "ai-assistants",
+        "description": "Lets AI assistants sign people in for the MCP server, and only for that",
+        "executors": [
+          {
+            "executor": "client-id-metadata-document",
+            "configuration": {
+              "cimd-allow-http-scheme": false,
+              "cimd-allow-permitted-domains": ["claude.ai", "vscode.dev", "code.visualstudio.com", "localhost", "127.0.0.1"],
+              "cimd-restrict-same-domain": false,
+              "cimd-resource-indicator-allow-list": ["${PUBLIC_URL}/mcp"],
+              "only-allow-confidential-client": false,
+              "accept-public-client-with-confidential-client-only-grant": true
+            }
+          },
+          {
+            "executor": "consent-required",
+            "configuration": { "auto-configure": true }
+          }
+        ]
+      }
+    ]
+  },
+  "clientPolicies": {
+    "policies": [
+      {
+        "name": "ai-assistants",
+        "description": "Applies to assistants that identify themselves with a URL on one of these domains",
+        "enabled": true,
+        "conditions": [
+          {
+            "condition": "client-id-uri",
+            "configuration": {
+              "client-id-uri-scheme": ["https"],
+              "client-id-uri-allow-permitted-domains": ["claude.ai", "vscode.dev"]
+            }
+          }
+        ],
+        "profiles": ["ai-assistants"]
+      }
+    ]
+  },
   "components": {
     "org.keycloak.userprofile.UserProfileProvider": [
       {

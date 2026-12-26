@@ -32,6 +32,8 @@ services:
       KC_HTTP_RELATIVE_PATH: /auth
       KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
       KC_HEALTH_ENABLED: "true"
+      # AI assistants sign in without being registered first, for the MCP server only
+      KC_FEATURES: cimd,resource-indicators
       PUBLIC_URL: http://localhost:8080
       OIDC_CLIENT_SECRET: only-for-local-development-0123456789
       MAIL_ENABLED: "false"

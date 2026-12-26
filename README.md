@@ -14,6 +14,7 @@ A right answer is worth 400 to 1,000 points depending on speed. Streaks add a fi
 earlier right answer in a row, up to 500. The final question doubles everything. Scores never go below zero.
 
 Hosts create an account and keep as many private quizzes as they like. Players need no account, just the room code.
+AI assistants can write and edit quizzes too, through [MCP](#ai-assistants-mcp).
 
 ## Run it for development
 
@@ -48,6 +49,30 @@ You can also open `/play/CODE?seat=2` in another tab; each `seat` value is a sep
 | `blurtzy.debug` | Shows the Debug menu. On in dev mode, off in production |
 | `blurtzy.public-url` | Address shown in the lobby. `compose.yml` sets it from `PUBLIC_URL` |
 | `blurtzy.get-ready-ms` | How long a question shows before answers open |
+
+## AI assistants (MCP)
+
+Blurtzy is an MCP server at `/mcp` (Streamable HTTP). People add that address to their assistant and log in with their
+Blurtzy account; the page `/assistants` in the app walks them through it.
+
+| Tool | Does |
+| --- | --- |
+| `list_quizzes`, `get_quiz` | Read |
+| `create_quiz`, `update_quiz`, `copy_quiz`, `delete_quiz` | Change whole quizzes |
+| `add_questions`, `update_question`, `delete_question` | Change single questions |
+
+- **Works with** Claude (web, desktop, Claude Code) and VS Code. Keycloak accepts assistants by the domain of their
+  [client ID](https://www.keycloak.org/securing-apps/mcp-authz-server); the lists are under `clientProfiles` and
+  `clientPolicies` in `keycloak/realm-blurtzy.json`. Keycloak can't read ChatGPT's client document yet.
+- **Tokens** are issued for exactly `PUBLIC_URL/mcp` and are useless elsewhere.
+- **Experimental:** the Keycloak features `cimd` and `resource-indicators` may change, so read Keycloak's release notes
+  before updating it. The MCP extension for Quarkus 4 is still a beta.
+- **Installed before this existed?** Keycloak only reads the realm file once. After the update, run
+  `docker compose exec -T keycloak bash -s < deploy/enable-mcp.sh`. In development, use
+  `docker exec -i blurtzy-dev-keycloak-1 bash -s < deploy/enable-mcp.sh`.
+
+In development, only assistants on your own computer can connect, such as Claude Code:
+`claude mcp add --transport http blurtzy http://localhost:8080/mcp`.
 
 ## Deploy
 
@@ -99,6 +124,7 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 - **`com.blurtzy.quiz`** stores quizzes in Postgres; Flyway creates the tables.
 - **`com.blurtzy.account`** connects sign-in and data. Every user is their own tenant: `OwnerResolver` gives Hibernate
   the Keycloak user id, and Hibernate adds it to every quiz query. Resource code can't forget the check.
+- **`com.blurtzy.mcp`** has the tools for AI assistants. They call the same code as the REST API, so the same rules apply.
 - **Sign-in** runs on the server. Quarkus talks to Keycloak and keeps the tokens in an encrypted http-only cookie, so
   no JavaScript ever sees them.
 - **`keycloak/`** has the realm and the login theme. Edit the theme in dev mode and reload the page to see it.
@@ -111,6 +137,8 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 | `GET /api/auth/logout` | Sign out of Blurtzy and Keycloak |
 | `GET /api/me` | Who is signed in |
 | `GET/POST /api/quizzes`, `GET/PUT/DELETE /api/quizzes/{id}`, `POST /api/quizzes/{id}/copy` | The signed-in user's quizzes |
+| `/mcp` | MCP server, needs an access token from Keycloak |
+| `GET /.well-known/oauth-protected-resource/mcp` | Tells assistants where to sign in |
 | `POST /api/games` | Open a room for one of your quizzes, returns its code and host key |
 | `GET /api/games/{code}` | Does this room exist? |
 | `WS /ws/{code}` | The game. Client sends `host`, `join`, `answer`, `next`, `kick` and, in debug mode, `bots`; server sends full snapshots |
@@ -129,6 +157,7 @@ Guides: [WebSockets Next](https://quarkus.io/guides/websockets-next-reference),
 [Panache](https://quarkus.io/guides/hibernate-orm-panache),
 [OpenID Connect](https://quarkus.io/guides/security-oidc-code-flow-authentication),
 [Hibernate multitenancy](https://quarkus.io/guides/hibernate-orm#multitenancy),
+[MCP Server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.html),
 [Quinoa](https://docs.quarkiverse.io/quarkus-quinoa/dev/index.html)
 
 ## Licence

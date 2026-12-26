@@ -42,7 +42,7 @@ export default function Quizzes() {
   });
 
   return (
-    <Desk bar={<><span className="spacer" /><span className="account">{username}</span><LogOut /></>}>
+    <Desk bar={<><span className="spacer" /><span className="account">{username}</span><Link to="/assistants">AI assistants</Link><LogOut /></>}>
       <div className="page">
         <div className="pagehead">
           <h1>Quizzes</h1>
@@ -52,7 +52,7 @@ export default function Quizzes() {
         {quizzes?.length === 0 && (
           <div className="blankslate">
             <h2>No quizzes yet</h2>
-            <p>Create one, add your questions, and host it when you're ready.</p>
+            <p>Create one, add your questions, and host it when you're ready. Or <Link to="/assistants">let an AI assistant write it</Link>.</p>
             <button type="button" className="primary" onClick={create}>Create your first quiz</button>
           </div>
         )}
