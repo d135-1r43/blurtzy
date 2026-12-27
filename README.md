@@ -123,7 +123,7 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 
 - **`com.blurtzy.game`** holds the live rooms. Each `Game` is an in-memory state machine:
   lobby → get ready → answering → reveal → scoreboard → podium. The server owns time and score, and
-  right answers are not sent to anyone before the reveal.
+  right answers are not sent to anyone before the reveal. Only the big screen learns who picked what, and only then.
 - **`com.blurtzy.quiz`** stores quizzes in Postgres; Flyway creates the tables.
 - **`com.blurtzy.account`** connects sign-in and data. Every user is their own tenant: `OwnerResolver` gives Hibernate
   the Keycloak user id, and Hibernate adds it to every quiz query. Resource code can't forget the check.

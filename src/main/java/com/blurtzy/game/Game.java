@@ -392,7 +392,14 @@ public class Game {
         Map<String, Object> s = common();
         s.put("role", "host");
         s.put("debug", debug);
-        s.put("players", ranked().stream().map(this::publicView).toList());
+        s.put("players", ranked().stream().map(p -> {
+            Map<String, Object> v = publicView(p);
+            // Who picked what stays secret until the reveal.
+            if (phase == Phase.REVEAL) {
+                v.put("choice", p.choice);
+            }
+            return v;
+        }).toList());
         s.put("answered", players.values().stream().filter(p -> p.choice != null).count());
         if (phase == Phase.REVEAL) {
             int[] counts = new int[current().answers().size()];

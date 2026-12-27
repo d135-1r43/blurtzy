@@ -186,9 +186,11 @@ function Gauge({ fraction, second }: { fraction: number; second: number }) {
   );
 }
 
+/** More would only be a smear; the number next to them tells the whole story. */
+const MOST_FANS = 12;
+
 function Answers({ state }: { state: RoomState }) {
   const { answers = [], correct } = state.question!;
-  const most = Math.max(1, ...(state.counts ?? []));
   return (
     <ol className={`answers n${answers.length} ${long(answers.reduce((a, b) => (b.length > a.length ? b : a)), 36)}`}>
       {answers.map((text, i) => {
@@ -196,12 +198,23 @@ function Answers({ state }: { state: RoomState }) {
         return (
           <li key={i} className={`answer a${i} ${verdict}`} style={{ '--i': i } as React.CSSProperties}>
             <Noisemaker index={i} loud={verdict === 'yes'} />
-            <span className="text">{text}</span>
+            <div className="pick">
+              <span className="text">{text}</span>
+              {state.counts && state.counts[i] > 0 && (
+                <ul className="voters" aria-hidden="true">
+                  {state.players!.filter((p) => p.choice === i).slice(0, MOST_FANS).map((p, n) => (
+                    <li key={p.id} style={{ '--n': n } as React.CSSProperties}>
+                      <Creature look={p.look} open={verdict === 'yes'} calm={state.playerCount > 40} className={verdict === 'no' ? 'deflated' : ''} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {state.counts && (
-              <span className="votes">
-                {verdict === 'yes' && <b>Right</b>} {state.counts[i]}
-                <i style={{ width: `${(state.counts[i] / most) * 100}%` }} />
-              </span>
+              <div className={`votes ${state.counts[i] ? '' : 'none'}`}>
+                {verdict === 'yes' && <b>Right!</b>}
+                <strong role="img" aria-label={`Picked by ${state.counts[i]}`}>{state.counts[i]}</strong>
+              </div>
             )}
           </li>
         );

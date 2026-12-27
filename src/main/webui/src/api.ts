@@ -3,6 +3,8 @@ export interface Look { body: number; color: number; face: number }
 export interface Player {
   id: string; name: string; look: Look; connected: boolean; answered: boolean;
   score: number; rank: number; previousRank: number; streak: number; gain: number; right: boolean;
+  /** Host only, during the reveal. */
+  choice?: number | null;
 }
 export interface Me extends Player { token: string; choice: number | null; power: number }
 

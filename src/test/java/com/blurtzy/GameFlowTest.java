@@ -111,11 +111,15 @@ class GameFlowTest {
         ada.send(answer(0, 0, 2));
         JsonObject locked = ada.await(m -> m.containsKey("me") && m.getJsonObject("me").getInteger("choice") != null);
         assertEquals("ANSWERING", locked.getString("phase"));
+        JsonObject waiting = host.await(m -> "ANSWERING".equals(m.getString("phase")) && m.getInteger("answered") == 1);
+        assertFalse(waiting.getJsonArray("players").encode().contains("choice"), "picks must not leak early");
         bo.phase("ANSWERING");
         bo.send(answer(0, 1, 2));
 
         JsonObject reveal = host.phase("REVEAL");
         assertEquals("[1,1]", reveal.getJsonArray("counts").encode());
+        reveal.getJsonArray("players").stream().map(JsonObject.class::cast).forEach(p ->
+                assertEquals("Ada".equals(p.getString("name")) ? 0 : 1, p.getInteger("choice"), "the reveal shows who picked what"));
         JsonObject adaScore = ada.phase("REVEAL").getJsonObject("me");
         assertTrue(adaScore.getInteger("score") > 1500, "a fast mega blurt pays double");
         assertEquals(1, adaScore.getInteger("rank"));

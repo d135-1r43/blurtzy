@@ -26,11 +26,11 @@ a { color: inherit; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 
 /* ---- stage ---- */
-:is(.stage :is(h1, h2), .logo, .letters, .stakes strong, .block b, .plate strong, .tally .score, .gauge > .bump, .pressure strong, .gain, .stage .join label) {
+:is(.stage :is(h1, h2), .logo, .letters, .stakes strong, .block b, .plate strong, .tally .score, .votes strong, .gauge > .bump, .pressure strong, .gain, .stage .join label) {
   color: var(--fill, var(--milk)); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; stroke-linejoin: round;
 }
 /* The block shadow has to follow the outline, and text-shadow only follows the letter inside it. Moving letters carry their own. */
-:is(.stage :is(h1, h2):not(.letters), .letters > span, .logo > span, .stakes strong, .block b, .plate strong, .tally .score, .gauge > .bump, .pressure strong, .gain, .stage .join label) { filter: drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)); }
+:is(.stage :is(h1, h2):not(.letters), .letters > span, .logo > span, .stakes strong, .block b, .plate strong, .tally .score, .votes strong, .gauge > .bump, .pressure strong, .gain, .stage .join label) { filter: drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)); }
 .stage :is(h1, h2):not(.question) { text-transform: uppercase; }
 :is(.letters, .logo) { text-transform: uppercase; white-space: nowrap; }
 :is(.letters, .logo) > span { display: inline-block; margin-inline: .022em; }
@@ -50,7 +50,7 @@ a { color: inherit; }
 :is(.progress, .fact:not(:empty), .try .stake) { width: fit-content; margin-inline: auto; padding: .4rem 1.4rem; border: 4px solid var(--ink); border-radius: 3rem; background: var(--milk); box-shadow: 0 5px 0 var(--ink); }
 
 /* Numbers and small type keep their holes open with a thinner outline */
-:is(.plate strong, .tally .score, .gauge > .bump, .pressure strong, .stage .join label, .deskbar .logo) { -webkit-text-stroke-width: .1em; }
+:is(.plate strong, .tally .score, .votes strong, .gauge > .bump, .pressure strong, .stage .join label, .deskbar .logo) { -webkit-text-stroke-width: .1em; }
 
 .stage { position: relative; min-height: 100dvh; padding: 5.5rem clamp(1rem, 4vw, 3.5rem) 1.5rem; overflow-x: clip; isolation: isolate; background: var(--floor); }
 .mood-pink { --floor: var(--pink); --goo: var(--lemon); --light: #ff94c9; --fill: var(--lemon); --cta: var(--lemon); }
@@ -221,9 +221,20 @@ textarea { resize: vertical; display: block; }
 .answers.long .text { font-size: var(--t3); }
 /* Without the clock the answers get its space */
 .fact ~ .answers { flex: 1; min-height: 0; max-height: 60dvh; grid-auto-rows: 1fr; }
-.votes { position: relative; flex: none; width: calc(var(--t2) * 3.8); padding-bottom: .9rem; font-size: var(--t2); font-weight: 800; text-align: right; white-space: nowrap; }
-.votes b { font: 400 var(--t3)/1 var(--display); }
-.votes i { position: absolute; right: 0; bottom: 0; height: .7rem; border-radius: 1rem; background: var(--ink); animation: grow .6s var(--boing) backwards; }
+.pick { flex: 1; min-width: 0; display: grid; gap: .6rem; }
+/* Everyone who picked the answer. A full row squeezes together until the creatures overlap. */
+.voters { --size: max(2.75rem, 12dvh); display: flex; min-width: 0; }
+.voters li { flex: 0 1 calc(var(--size) * 1.05); min-width: 0; animation: plop .5s var(--boing) calc(var(--n) * 60ms + .7s) backwards; }
+.voters li:last-child { flex: none; }
+.voters .creature { width: var(--size); }
+.answers.long .voters { --size: max(2.75rem, 8dvh); }
+.yes .voters .creature { animation: dance .7s ease-in-out calc(var(--n) * -.17s) infinite; }
+.yes .voters .pose { animation: dance-squash .7s ease-in-out calc(var(--n) * -.17s) infinite; }
+.votes { flex: none; display: grid; justify-items: center; gap: .3rem; }
+.votes b { padding: .1em .6em; border: 3px solid var(--ink); border-radius: 2rem; background: var(--lime); font: 400 var(--t3)/1.2 var(--display); rotate: 4deg; animation: tada .6s var(--boing) .6s backwards; }
+.votes strong { font: 400 var(--t1)/1 var(--display); animation: tada .6s var(--boing) .7s backwards; }
+.yes .votes strong { --fill: var(--lemon); }
+.votes.none strong { opacity: .45; }
 
 
 .headline { white-space: nowrap; }
