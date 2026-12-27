@@ -17,6 +17,8 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response.Status;
 
 /** The signed-in user's quizzes. Hibernate limits every query here to their owner. */
@@ -65,10 +67,15 @@ public class QuizResource {
     @Path("/{id}/copy")
     @Transactional
     @ResponseStatus(201)
-    public Full copy(Long id) {
+    public Full copy(Long id, @Context HttpHeaders headers) {
+        return copy(id, Wording.of(headers));
+    }
+
+    public Full copy(Long id, Wording wording) {
         Quiz original = find(id);
-        String title = original.displayTitle();
-        return Full.of(store(new Quiz(), title.substring(0, Math.min(title.length(), 73)) + " (copy)", original.questions));
+        String title = original.displayTitle(wording);
+        String start = title.substring(0, Math.min(title.length(), 80 - wording.copy.length()));
+        return Full.of(store(new Quiz(), start + wording.copy, original.questions));
     }
 
     @PUT

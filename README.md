@@ -16,6 +16,14 @@ earlier right answer in a row, up to 500. The final question doubles everything.
 Hosts create an account and keep as many private quizzes as they like. Players need no account, just the room code.
 AI assistants can write and edit quizzes too, through [MCP](#ai-assistants-mcp).
 
+The app speaks English and German. It follows the browser's language until somebody picks one in the menu on the
+start page, the join page or above the quiz list; the browser remembers that choice. Everyone in a room sees their own language.
+Texts are in `src/main/webui/src/i18n/`, those of the sign-in pages in `keycloak/themes/blurtzy/login/messages/`.
+
+**Installed before this existed?** Keycloak only reads the realm file once, so its sign-in pages stay English until you
+run `docker compose exec -T keycloak bash -s < deploy/enable-languages.sh`. In development, use
+`docker exec -i blurtzy-dev-keycloak-1 bash -s < deploy/enable-languages.sh`.
+
 ## Run it for development
 
 Needs JDK 25+, Node and Docker.

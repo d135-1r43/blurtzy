@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { api, LOGOUT } from '../api';
+import { useLanguage } from '../i18n';
 import { Logo } from './bits';
+import { LanguageSelect } from './LanguageSelect';
 
 /** Plain, quiet frame for the pages where people work rather than play. */
 export function Desk({ bar, children }: { bar?: ReactNode; children: ReactNode }) {
@@ -18,21 +20,25 @@ export function Desk({ bar, children }: { bar?: ReactNode; children: ReactNode }
 
 /** Navigation and account, for the pages that are not about one quiz. */
 export function MainBar() {
+  const { t } = useLanguage();
   const [username, setUsername] = useState('');
   // Fails for visitors without a session, who can read the guide too
   useEffect(() => { api.me().then((me) => setUsername(me.username), () => {}); }, []);
   return (
     <>
-      <nav className="mainnav" aria-label="Main">
-        <NavLink to="/quizzes">Quizzes</NavLink>
-        <NavLink to="/assistants">AI assistants</NavLink>
+      <nav className="mainnav" aria-label={t.nav.main}>
+        <NavLink to="/quizzes">{t.nav.quizzes}</NavLink>
+        <NavLink to="/assistants">{t.nav.assistants}</NavLink>
       </nav>
-      {username && (
-        <div className="account">
-          <span title={username}>{username}</span>
-          <a href={LOGOUT} onClick={() => localStorage.removeItem('blurtzy.signedIn')}>Log out</a>
-        </div>
-      )}
+      <div className="account">
+        <LanguageSelect />
+        {username && (
+          <>
+            <span title={username}>{username}</span>
+            <a href={LOGOUT} onClick={() => localStorage.removeItem('blurtzy.signedIn')}>{t.nav.logOut}</a>
+          </>
+        )}
+      </div>
     </>
   );
 }

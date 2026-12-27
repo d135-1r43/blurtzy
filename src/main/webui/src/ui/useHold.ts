@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { inflate, sfx } from '../audio';
 
-export const STAKES = [
-  { name: 'Blurt', times: '×1', risk: 'nothing to lose' },
-  { name: 'Big blurt', times: '×1.5', risk: 'lose 250 if wrong' },
-  { name: 'Mega blurt', times: '×2', risk: 'lose 500 if wrong' },
-];
 const STEPS = [0, 500, 1100];
 const BURST_MS = 2200;
 

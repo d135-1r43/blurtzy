@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { toggleMuted, useMuted } from '../audio';
+import { useLanguage } from '../i18n';
 import { COLORS } from './Creature';
 
 export type Mood = 'pink' | 'lemon' | 'lagoon' | 'tangerine' | 'berry';
@@ -86,9 +87,10 @@ export function Burst({ power = 0 }: { power?: number }) {
 
 export function MuteButton() {
   const muted = useMuted();
+  const { t } = useLanguage();
   return (
     <button type="button" className="btn small quiet" onClick={toggleMuted} aria-pressed={muted}>
-      {muted ? 'Sound is off' : 'Sound is on'}
+      {muted ? t.sound.off : t.sound.on}
     </button>
   );
 }
@@ -108,6 +110,7 @@ export function Splatter({ amount = 40 }: { amount?: number }) {
 
 /** Counts from the old value to the new one. */
 export function Rolling({ from, to }: { from: number; to: number }) {
+  const { n } = useLanguage();
   const [shown, setShown] = useState(from);
   useEffect(() => {
     const start = performance.now();
@@ -118,5 +121,5 @@ export function Rolling({ from, to }: { from: number; to: number }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [from, to]);
-  return <>{shown.toLocaleString('en')}</>;
+  return <>{n(shown)}</>;
 }

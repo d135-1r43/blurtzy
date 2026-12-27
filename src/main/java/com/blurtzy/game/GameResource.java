@@ -11,6 +11,7 @@ import org.jboss.resteasy.reactive.ResponseStatus;
 
 import com.blurtzy.quiz.Quiz;
 import com.blurtzy.quiz.Question;
+import com.blurtzy.quiz.Wording;
 
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.core.UriInfo;
 
@@ -46,7 +48,7 @@ public class GameResource {
     @POST
     @Authenticated
     @ResponseStatus(201)
-    public Opened open(@Valid @NotNull Open request, @Context UriInfo uri) {
+    public Opened open(@Valid @NotNull Open request, @Context UriInfo uri, @Context HttpHeaders headers) {
         Quiz quiz = Quiz.findById(request.quizId());
         if (quiz == null) {
             throw new NotFoundException();
@@ -54,7 +56,7 @@ public class GameResource {
         if (!quiz.ready()) {
             throw new ClientErrorException("This quiz still has incomplete questions", Status.CONFLICT);
         }
-        Game game = games.open(quiz.displayTitle(), quiz.questions.stream().map(Question::tidy).toList());
+        Game game = games.open(quiz.displayTitle(Wording.of(headers)), quiz.questions.stream().map(Question::tidy).toList());
         return new Opened(game.code, game.hostKey, joinBase(uri));
     }
 

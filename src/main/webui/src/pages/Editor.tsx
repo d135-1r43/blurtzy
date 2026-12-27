@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, ApiError, LOGIN, openRoom, type Question } from '../api';
+import { api, ApiError, loginUrl, openRoom, type Question } from '../api';
+import { useLanguage } from '../i18n';
 import { blankQuestion, MAX_QUESTIONS, missing, TIMES } from '../quiz';
 import { Desk } from '../ui/Desk';
-import { ANSWER_NAMES, Noisemaker } from '../ui/Noisemaker';
+import { Noisemaker } from '../ui/Noisemaker';
 
 /** `key` only exists in the browser, so a question stays selected while it moves around. */
 type Item = Question & { key: number };
@@ -11,12 +12,12 @@ interface Work { title: string; items: Item[] }
 type Status = 'saved' | 'saving' | 'offline' | 'signed-out' | 'conflict';
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
-const KEYS = {
-  create: MAC ? '⌘ ↵' : 'Ctrl Enter',
+const keysFor = ({ ctrl, shift }: { ctrl: string; shift: string }) => ({
+  create: MAC ? '⌘ ↵' : `${ctrl} Enter`,
   go: MAC ? '⌥ ↑ ↓' : 'Alt ↑ ↓',
-  move: MAC ? '⌥ ⇧ ↑ ↓' : 'Alt Shift ↑ ↓',
+  move: MAC ? '⌥ ⇧ ↑ ↓' : `Alt ${shift} ↑ ↓`,
   right: MAC ? '⌥ 1 – 4' : 'Alt 1 – 4',
-};
+});
 
 let keys = 0;
 const item = (q: Question): Item => ({ ...q, key: ++keys });
@@ -84,9 +85,11 @@ function useAutosave(id: string) {
 export default function Editor() {
   const id = useParams().id!;
   const go = useNavigate();
+  const { t: { editor: t, instruments, questionOf, quizzes } } = useLanguage();
+  const KEYS = keysFor(t.keys);
   const [work, setWork] = useState<Work | null>(null);
   const [current, setCurrent] = useState(0);
-  const [gone, setGone] = useState('');
+  const [gone, setGone] = useState<'gone' | 'notLoaded' | null>(null);
   const [problem, setProblem] = useState('');
   const [removed, setRemoved] = useState<{ item: Item; at: number } | null>(null);
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
@@ -103,8 +106,8 @@ export default function Editor() {
         setCurrent(items[0].key);
       },
       (e) => {
-        if (e instanceof ApiError && e.signedOut) location.assign(LOGIN);
-        else setGone(e instanceof ApiError && e.status === 404 ? 'This quiz does not exist in your account.' : 'The quiz did not load. Check your connection and reload the page.');
+        if (e instanceof ApiError && e.signedOut) location.assign(loginUrl());
+        else setGone(e instanceof ApiError && e.status === 404 ? 'gone' : 'notLoaded');
       },
     );
   }, [id, loaded]);
@@ -122,7 +125,7 @@ export default function Editor() {
   }, []);
 
   if (!work) {
-    return <Desk><div className="page">{gone && <><p className="notice bad" role="alert">{gone}</p><button type="button" onClick={() => go('/quizzes')}>Back to quizzes</button></>}</div></Desk>;
+    return <Desk><div className="page">{gone && <><p className="notice bad" role="alert">{t[gone]}</p><button type="button" onClick={() => go('/quizzes')}>{t.back}</button></>}</div></Desk>;
   }
 
   const { items } = work;
@@ -194,105 +197,106 @@ export default function Editor() {
     const bad = items.findIndex(missing);
     if (bad >= 0) {
       setCurrent(items[bad].key);
-      return setProblem(`Question ${bad + 1} isn't finished: ${missing(items[bad]).toLowerCase()}.`);
+      return setProblem(t.unfinished(bad + 1, t.missing[missing(items[bad]) || 'text']));
     }
-    if (!(await settled())) return setProblem('Your latest changes are not saved yet, so the room was not opened.');
+    if (!(await settled())) return setProblem(t.unsavedHost);
     try {
       go(await openRoom(Number(id)));
     } catch {
-      setProblem('The room did not open. Try again in a moment.');
+      setProblem(t.notOpened);
     }
   }
   async function leave() {
     if (await settled()) go('/quizzes');
-    else setProblem('Your latest changes are not saved yet. Stay on this page until they are.');
+    else setProblem(t.unsavedLeave);
   }
 
   return (
     <Desk bar={
       <>
-        <button type="button" onClick={leave}>All quizzes</button>
-        <input className="titlebox" aria-label="Quiz title" placeholder="Untitled quiz" maxLength={80} value={work.title} onChange={(e) => update({ ...work, title: e.target.value })} />
+        <button type="button" onClick={leave}>{t.all}</button>
+        <input className="titlebox" aria-label={t.title} placeholder={quizzes.untitled} maxLength={80} value={work.title} onChange={(e) => update({ ...work, title: e.target.value })} />
         <span className={`status ${status}`} role="status">
-          {{ saved: 'All changes saved', saving: 'Saving', offline: 'Not saved, trying again', 'signed-out': 'Not saved', conflict: 'Not saved' }[status]}
+          {t.status[status]}
         </span>
-        <button type="button" className="primary" onClick={host}>Host</button>
+        <button type="button" className="primary" onClick={host}>{t.host}</button>
       </>
     }>
-      {status === 'signed-out' && <p className="notice bad" role="alert">Your session ended. <a href={LOGIN} target="_blank" rel="noreferrer">Log in in a new tab</a>, then come back: your changes are still here and will be saved.</p>}
-      {status === 'conflict' && <p className="notice bad" role="alert">This quiz was changed in another tab or on another device. <button type="button" onClick={() => { discard(); location.reload(); }}>Load the newer version</button> Changes made here since then will be lost.</p>}
+      {status === 'signed-out' && <p className="notice bad" role="alert">{t.signedOut[0]}<a href={loginUrl()} target="_blank" rel="noreferrer">{t.signedOut[1]}</a>{t.signedOut[2]}</p>}
+      {status === 'conflict' && <p className="notice bad" role="alert">{t.conflict[0]}<button type="button" onClick={() => { discard(); location.reload(); }}>{t.conflict[1]}</button>{t.conflict[2]}</p>}
       {problem && <p className="notice bad" role="alert">{problem}</p>}
       <div className="editor">
-        <nav aria-label="Questions">
+        <nav aria-label={t.questions}>
           <ol>
-            {items.map((x, i) => (
-              <li key={x.key} draggable className={drag && drag.over === i && drag.from !== i ? (drag.from < i ? 'drop-below' : 'drop-above') : ''}
+            {items.map((x, i) => {
+              const lacks = missing(x);
+              return <li key={x.key} draggable className={drag && drag.over === i && drag.from !== i ? (drag.from < i ? 'drop-below' : 'drop-above') : ''}
                 onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; setDrag({ from: i, over: i }); }}
                 onDragOver={(e) => { if (!drag) return; e.preventDefault(); if (drag.over !== i) setDrag({ ...drag, over: i }); }}
                 onDrop={(e) => { e.preventDefault(); if (drag) move(drag.from, i); setDrag(null); }} onDragEnd={() => setDrag(null)}>
                 <button type="button" aria-current={i === at} onClick={() => setCurrent(x.key)}>
                   <span className="number">{i + 1}</span>
-                  <span className="what"><span>{x.text || 'New question'}</span>{missing(x) && <small>{missing(x)}</small>}</span>
+                  <span className="what"><span>{x.text || t.newQuestion}</span>{lacks && <small>{t.missing[lacks]}</small>}</span>
                 </button>
-              </li>
-            ))}
+              </li>;
+            })}
           </ol>
-          <button type="button" className="add" disabled={full} onClick={() => insert(item(blankQuestion()), items.length)}><span className="number" aria-hidden="true">+</span>Add question</button>
-          {full && <p className="hint">A quiz holds up to {MAX_QUESTIONS} questions.</p>}
+          <button type="button" className="add" disabled={full} onClick={() => insert(item(blankQuestion()), items.length)}><span className="number" aria-hidden="true">+</span>{t.add}</button>
+          {full && <p className="hint">{t.full(MAX_QUESTIONS)}</p>}
         </nav>
 
-        <section aria-label={`Question ${at + 1}`} key={q.key}>
+        <section aria-label={t.nth(at + 1)} key={q.key}>
           <div className="toolbar">
-            <h1>Question {at + 1} of {items.length}</h1>
-            <button type="button" disabled={at === 0} onClick={() => move(at, at - 1)}>Move up</button>
-            <button type="button" disabled={at === items.length - 1} onClick={() => move(at, at + 1)}>Move down</button>
-            <button type="button" disabled={full} onClick={() => insert(item({ ...q, answers: [...q.answers], correct: [...q.correct] }), at + 1)}>Duplicate</button>
-            <button type="button" onClick={remove}>Delete</button>
+            <h1>{questionOf(at + 1, items.length)}</h1>
+            <button type="button" disabled={at === 0} onClick={() => move(at, at - 1)}>{t.up}</button>
+            <button type="button" disabled={at === items.length - 1} onClick={() => move(at, at + 1)}>{t.down}</button>
+            <button type="button" disabled={full} onClick={() => insert(item({ ...q, answers: [...q.answers], correct: [...q.correct] }), at + 1)}>{t.duplicate}</button>
+            <button type="button" onClick={remove}>{t.remove}</button>
           </div>
           {removed && (
-            <p className="notice" role="status">Question {removed.at + 1} deleted.{' '}
-              <button type="button" onClick={() => { insert(removed.item, Math.min(removed.at, items.length)); setRemoved(null); }}>Undo</button>
-              <button type="button" onClick={() => setRemoved(null)}>Dismiss</button>
+            <p className="notice" role="status">{t.removed(removed.at + 1)}{' '}
+              <button type="button" onClick={() => { insert(removed.item, Math.min(removed.at, items.length)); setRemoved(null); }}>{t.undo}</button>
+              <button type="button" onClick={() => setRemoved(null)}>{t.dismiss}</button>
             </p>
           )}
 
-          <label className="field">Question
+          <label className="field">{t.question}
             <textarea ref={questionBox} rows={2} maxLength={160} value={q.text} onChange={(e) => edit({ text: e.target.value.replace(/\n/g, ' ') })}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.nativeEvent.isComposing) { e.preventDefault(); answerBoxes.current[0]?.focus(); } }} />
-            <span className="count">{q.text.length} of 160</span>
+            <span className="count">{t.count(q.text.length, 160)}</span>
           </label>
 
           <fieldset>
-            <legend>Answers</legend>
-            <p className="hint">Two to four. Tick every right one. Empty rows are left out.</p>
+            <legend>{t.answers}</legend>
+            <p className="hint">{t.answersHint}</p>
             {q.answers.map((a, n) => (
               <div className={`answerrow ${q.correct.includes(n) ? 'right' : ''}`} key={n}>
                 <Noisemaker index={n} />
-                <input ref={(el) => { answerBoxes.current[n] = el; }} value={a} maxLength={80} aria-label={`Answer ${n + 1}, ${ANSWER_NAMES[n]}`} placeholder={n < 2 ? `Answer ${n + 1}` : `Answer ${n + 1}, optional`}
+                <input ref={(el) => { answerBoxes.current[n] = el; }} value={a} maxLength={80} aria-label={`${t.answer(n + 1)}, ${instruments[n]}`} placeholder={n < 2 ? t.answer(n + 1) : t.optional(n + 1)}
                   onChange={(e) => edit({ answers: q.answers.map((old, k) => (k === n ? e.target.value : old)) })} onKeyDown={(e) => advance(e, n)} onPaste={(e) => paste(e, n)} />
-                <label><input type="checkbox" checked={q.correct.includes(n)} onChange={() => toggle(n)} />Right</label>
+                <label><input type="checkbox" checked={q.correct.includes(n)} onChange={() => toggle(n)} />{t.right}</label>
               </div>
             ))}
-            {q.answers.every((a) => !a) && <button type="button" onClick={() => edit({ answers: ['True', 'False', '', ''], correct: [] })}>Fill in True and False</button>}
+            {q.answers.every((a) => !a) && <button type="button" onClick={() => edit({ answers: [...t.trueFalse, '', ''], correct: [] })}>{t.fillTrueFalse}</button>}
           </fieldset>
 
           <div className="pair">
-            <label className="field">Time to answer
+            <label className="field">{t.time}
               <select value={q.seconds} onChange={(e) => edit({ seconds: Number(e.target.value) })}>
-                {[...new Set([...TIMES, q.seconds])].sort((a, b) => a - b).map((s) => <option key={s} value={s}>{s} seconds</option>)}
+                {[...new Set([...TIMES, q.seconds])].sort((a, b) => a - b).map((s) => <option key={s} value={s}>{t.seconds(s)}</option>)}
               </select>
             </label>
-            <label className="field">Fun fact, shown with the right answer (optional)
+            <label className="field">{t.fact}
               <input value={q.fact ?? ''} maxLength={200} onChange={(e) => edit({ fact: e.target.value || null })} />
             </label>
           </div>
 
           <div className="nextup">
-            <button type="button" className="primary" disabled={full} aria-keyshortcuts={MAC ? 'Meta+Enter' : 'Control+Enter'} onClick={createNext}>Next new question <kbd>{KEYS.create}</kbd></button>
-            <dl aria-label="Keyboard shortcuts">
-              <div><dt><kbd>{KEYS.go}</kbd></dt><dd>Switch question</dd></div>
-              <div><dt><kbd>{KEYS.move}</kbd></dt><dd>Move question</dd></div>
-              <div><dt><kbd>{KEYS.right}</kbd></dt><dd>Mark answer right</dd></div>
+            <button type="button" className="primary" disabled={full} aria-keyshortcuts={MAC ? 'Meta+Enter' : 'Control+Enter'} onClick={createNext}>{t.next} <kbd>{KEYS.create}</kbd></button>
+            <dl aria-label={t.shortcuts}>
+              <div><dt><kbd>{KEYS.go}</kbd></dt><dd>{t.switchQuestion}</dd></div>
+              <div><dt><kbd>{KEYS.move}</kbd></dt><dd>{t.moveQuestion}</dd></div>
+              <div><dt><kbd>{KEYS.right}</kbd></dt><dd>{t.markRight}</dd></div>
             </dl>
           </div>
         </section>

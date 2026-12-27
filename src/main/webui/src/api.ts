@@ -1,3 +1,5 @@
+import { language } from './i18n';
+
 export interface Look { body: number; color: number; face: number }
 
 export interface Player {
@@ -25,8 +27,9 @@ export interface Question { text: string; answers: string[]; correct: number[]; 
 export interface Draft { title: string; questions: Question[]; version?: number }
 export interface Quiz extends Required<Draft> { id: number; updatedAt: string }
 
-export const LOGIN = '/api/auth/login';
-export const REGISTER = '/api/auth/login?prompt=create';
+/** Keycloak shows its pages in the language chosen here. */
+export const loginUrl = () => `/api/auth/login?ui_locales=${language()}`;
+export const registerUrl = () => `${loginUrl()}&prompt=create`;
 export const LOGOUT = '/api/auth/logout';
 
 export class ApiError extends Error {
@@ -39,7 +42,7 @@ export class ApiError extends Error {
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method,
-    headers: { 'X-Requested-With': 'JavaScript', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { 'X-Requested-With': 'JavaScript', 'Accept-Language': language(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new ApiError(res.status);

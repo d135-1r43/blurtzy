@@ -11,18 +11,17 @@ function burr(points: number, outer: number, inner: number) {
 
 /** Player silhouettes on a 100×100 stage. `shine` is where the light hits: clear of the outline and every kind of eye. */
 export const BODIES = [
-  { name: 'Drip', shine: 'translate(43 28) rotate(32)', d: 'M44.5 12.5Q50 1 55.5 12.5C62 28 87 41 87 64c0 20-17 30-37 30S13 84 13 64C13 41 38 28 44.5 12.5Z' },
-  { name: 'Spike', shine: 'translate(50 24) rotate(90)', d: burr(9, 45, 32) },
-  { name: 'Puff', shine: 'translate(50 23) rotate(84)', d: 'M28 86C10 88 3 68 17 58 4 42 20 24 36 31 40 10 68 10 71 30c18-5 30 15 17 29 12 12 2 29-15 27-10 8-34 9-45 0Z' },
-  { name: 'Bean', shine: 'translate(22 28) rotate(28)', d: 'M30 9c22-8 33 9 33 23 0 13 28 12 28 36 0 19-19 26-41 26C24 94 9 77 9 50 9 30 14 15 30 9Z' },
-  { name: 'Wobble', shine: 'translate(31 26) rotate(58)', d: 'M50 14c30 0 41 18 40 40 6 20-4 40-15 40-7 0-8-7-13-7s-6 7-12 7-7-7-12-7-6 7-13 7C14 94 4 74 10 54 9 32 20 14 50 14Z' },
-  { name: 'Horns', shine: 'translate(22 31) rotate(14)', d: 'M18 8c4 12 12 15 20 15h24c8 0 16-3 20-15 9 12 8 24 4 32 10 30-4 54-36 54S4 70 14 40C10 32 9 20 18 8Z' },
+  { /* Drip */ shine: 'translate(43 28) rotate(32)', d: 'M44.5 12.5Q50 1 55.5 12.5C62 28 87 41 87 64c0 20-17 30-37 30S13 84 13 64C13 41 38 28 44.5 12.5Z' },
+  { /* Spike */ shine: 'translate(50 24) rotate(90)', d: burr(9, 45, 32) },
+  { /* Puff */ shine: 'translate(50 23) rotate(84)', d: 'M28 86C10 88 3 68 17 58 4 42 20 24 36 31 40 10 68 10 71 30c18-5 30 15 17 29 12 12 2 29-15 27-10 8-34 9-45 0Z' },
+  { /* Bean */ shine: 'translate(22 28) rotate(28)', d: 'M30 9c22-8 33 9 33 23 0 13 28 12 28 36 0 19-19 26-41 26C24 94 9 77 9 50 9 30 14 15 30 9Z' },
+  { /* Wobble */ shine: 'translate(31 26) rotate(58)', d: 'M50 14c30 0 41 18 40 40 6 20-4 40-15 40-7 0-8-7-13-7s-6 7-12 7-7-7-12-7-6 7-13 7C14 94 4 74 10 54 9 32 20 14 50 14Z' },
+  { /* Horns */ shine: 'translate(22 31) rotate(14)', d: 'M18 8c4 12 12 15 20 15h24c8 0 16-3 20-15 9 12 8 24 4 32 10 30-4 54-36 54S4 70 14 40C10 32 9 20 18 8Z' },
 ];
 
 export const COLORS = ['#ff7dbd', '#ffa03d', '#ffe45c', '#8ce65a', '#3ad9cf', '#8f9bff', '#cf8bff', '#fff9fd'];
 /** Blush for each colour: pink turns muddy on the cool ones, so those blush in a deeper shade of themselves. */
 const CHEEKS = ['#ff4d94', '#ff6f3d', '#ffa24d', '#52c93a', '#1fb5c7', '#b07cff', '#f06fd8', '#ff9fc4'];
-export const FACES = ['Wide awake', 'One big eye', 'Sleepy', 'Goofy', 'Fierce', 'Three eyes'];
 
 const INK = '#2a1140';
 

@@ -1,10 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 /*
- * The four answers. Deliberately objects without faces: creatures are always players,
+ * The four answers: horn, bell, drum and whistle. Deliberately objects without faces: creatures are always players,
  * so nobody can mistake an answer for a person.
  */
-export const ANSWER_NAMES = ['Horn', 'Bell', 'Drum', 'Whistle'];
 const FILLS = ['#ff7dbd', '#ffa03d', '#ffe45c', '#8f9bff'];
 const INK = '#2a1140';
 

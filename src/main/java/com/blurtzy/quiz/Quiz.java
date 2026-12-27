@@ -39,7 +39,7 @@ public class Quiz extends PanacheEntity {
         return !questions.isEmpty() && questions.stream().allMatch(Question::complete);
     }
 
-    public String displayTitle() {
-        return title.isBlank() ? "Untitled quiz" : title;
+    public String displayTitle(Wording wording) {
+        return title.isBlank() ? wording.untitled : title;
     }
 }

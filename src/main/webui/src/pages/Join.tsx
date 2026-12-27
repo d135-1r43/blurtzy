@@ -2,12 +2,15 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { playMusic, sfx } from '../audio';
+import { useLanguage } from '../i18n';
 import { Creature } from '../ui/Creature';
 import { Logo, Stage } from '../ui/bits';
+import { LanguageSelect } from '../ui/LanguageSelect';
 
 /** Where players without a QR scanner type the room code. */
 export default function Join() {
   const go = useNavigate();
+  const { t } = useLanguage();
   const [code, setCode] = useState('');
   const [problem, setProblem] = useState('');
   useEffect(() => playMusic(null), []);
@@ -20,10 +23,10 @@ export default function Join() {
         sfx('join');
         go(`/play/${wanted}`);
       } else {
-        setProblem(`No room called ${wanted}. Check the code on the big screen.`);
+        setProblem(t.join.unknown(wanted));
       }
     } catch {
-      setProblem('The server did not answer. Try again in a moment.');
+      setProblem(t.join.noAnswer);
     }
   }
 
@@ -32,12 +35,13 @@ export default function Join() {
       <Link className="wordmark" to="/"><Logo /></Link>
       <Creature look={{ body: 4, color: 4, face: 5 }} open={code.length > 0} />
       <form className="join" onSubmit={join}>
-        <label htmlFor="code">Room code</label>
+        <label htmlFor="code">{t.join.code}</label>
         <input id="code" value={code} maxLength={5} autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false}
           placeholder="ZOBAL" onChange={(e) => { setCode(e.target.value.toUpperCase()); setProblem(''); }} />
-        <button className="btn big" disabled={!code.trim()}>Join room</button>
+        <button className="btn big" disabled={!code.trim()}>{t.join.submit}</button>
       </form>
       {problem && <p className="problem" role="alert">{problem}</p>}
+      <LanguageSelect />
     </Stage>
   );
 }

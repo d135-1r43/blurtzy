@@ -91,6 +91,20 @@ class QuizResourceTest {
     }
 
     @Test
+    void titlesTheServerWritesFollowTheLanguage() {
+        int id = create("alice", QUIZ.formatted("", 0));
+        String copy = "/api/quizzes/" + id + "/copy";
+        as("alice").header("Accept-Language", "de").post(copy).then().body("title", is("Unbenanntes Quiz (Kopie)"));
+        as("alice").header("Accept-Language", "fr, de-AT;q=0.8, en;q=0.5").post(copy).then().body("title", is("Unbenanntes Quiz (Kopie)"));
+        as("alice").header("Accept-Language", "en-GB, de;q=0.5").post(copy).then().body("title", is("Untitled quiz (copy)"));
+        as("alice").header("Accept-Language", "fr").post(copy).then().body("title", is("Untitled quiz (copy)"));
+
+        int longest = create("alice", QUIZ.formatted("x".repeat(80), 0));
+        as("alice").header("Accept-Language", "de").post("/api/quizzes/" + longest + "/copy").then().statusCode(201)
+                .body("title", is("x".repeat(72) + " (Kopie)"));
+    }
+
+    @Test
     void aStaleEditorCannotOverwriteNewerChanges() {
         int id = create("alice", QUIZ.formatted("v0", 0));
         as("alice").body(QUIZ.formatted("v1", 0)).put("/api/quizzes/" + id).then().statusCode(200);

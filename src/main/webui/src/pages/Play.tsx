@@ -2,16 +2,18 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { Look, RoomState } from '../api';
 import { sfx } from '../audio';
+import { useLanguage } from '../i18n';
 import { useRemaining, useRoom } from '../room';
-import { BODIES, COLORS, Creature, FACES } from '../ui/Creature';
+import { BODIES, COLORS, Creature } from '../ui/Creature';
 import { Noisemaker } from '../ui/Noisemaker';
 import { Bump, Burst, Rolling, Splatter, Stage, Words } from '../ui/bits';
-import { blurtSound, powerAt, STAKES, useHold } from '../ui/useHold';
+import { LanguageSelect } from '../ui/LanguageSelect';
+import { blurtSound, powerAt, useHold } from '../ui/useHold';
 
-const COLOR_NAMES = ['Bubblegum', 'Tangerine', 'Lemon', 'Lime', 'Lagoon', 'Blueberry', 'Grape', 'Milk'];
 const pick = (n: number) => Math.floor(Math.random() * n);
 
 export default function Play() {
+  const { t, n } = useLanguage();
   const code = useParams().code!.toUpperCase();
   // Tabs of one browser share a seat; ?seat=anything gives a tab its own player.
   const seat = useSearchParams()[0].get('seat');
@@ -43,14 +45,14 @@ export default function Play() {
     return (
       <Stage mood="tangerine" className="center">
         <Creature look={{ body: 4, color: 5, face: 2 }} />
-        <h1>{kicked ? 'Popped' : 'No room here'}</h1>
-        <p>{error.text}</p>
-        <Link className="btn" to="/join">Enter another code</Link>
+        <h1>{kicked ? t.play.popped : t.play.noRoom}</h1>
+        <p>{t.roomErrors[error.reason] ?? error.text}</p>
+        <Link className="btn" to="/join">{t.play.otherCode}</Link>
       </Stage>
     );
   }
   if (!state?.me) {
-    return <Dresser code={code} problem={error?.reason === 'need-name' ? '' : error?.text ?? ''} online={online}
+    return <Dresser code={code} problem={!error || error.reason === 'need-name' ? '' : t.roomErrors[error.reason] ?? error.text} online={online}
       join={(name, look) => send({ t: 'join', name, look })} />;
   }
 
@@ -59,7 +61,7 @@ export default function Play() {
     <footer className="mebar">
       <Creature look={me.look} />
       <strong>{me.name}</strong>
-      <span>{online ? <Bump value={me.score.toLocaleString('en')} /> : 'Reconnecting'}</span>
+      <span>{online ? <Bump value={n(me.score)} /> : t.play.reconnecting}</span>
     </footer>
   );
 
@@ -67,17 +69,17 @@ export default function Play() {
     return (
       <Stage mood="lemon" className="phone center">
         <Fidget look={me.look} />
-        <h1>You're in, {me.name}</h1>
-        <p>The host starts the game on the big screen. Until then, poke your creature.</p>
+        <h1>{t.play.youreIn(me.name)}</h1>
+        <p>{t.play.wait}</p>
       </Stage>
     );
   }
   if (state.phase === 'GET_READY') {
     return (
       <Stage mood="lagoon" className="phone center">
-        <p className="progress">Question {state.index + 1} of {state.total}</p>
+        <p className="progress">{t.questionOf(state.index + 1, state.total)}</p>
         <h1 className="question"><Words text={state.question!.text} /></h1>
-        <p>{state.doublePoints ? 'Final question. Everything counts double.' : 'Tap to blurt. Hold to raise the stakes.'}</p>
+        <p>{state.doublePoints ? t.play.finalDouble : t.tapOrHold}</p>
         {strip}
       </Stage>
     );
@@ -90,7 +92,7 @@ export default function Play() {
             <Noisemaker index={me.choice!} loud className="recoil" />
             <Burst power={me.power} />
           </div>
-          <h1>{STAKES[me.power].name}!</h1>
+          <h1>{t.stakes[me.power].name}!</h1>
           <p>{state.question!.answers![me.choice!]}</p>
           {strip}
         </Stage>
@@ -104,11 +106,11 @@ export default function Play() {
       <Stage mood={me.right ? 'lemon' : 'tangerine'} scene={`${state.index}`} className="phone center">
         {me.right && state.phase === 'REVEAL' && <Splatter amount={24} />}
         <Creature look={me.look} open={me.right} className={me.right ? 'recoil' : 'deflated'} />
-        <h1 className={me.right ? 'tada' : 'droop'}>{me.right ? 'Right!' : played ? 'Nope' : 'Too slow'}</h1>
-        {me.gain !== 0 && <p className="gain">{me.gain > 0 ? '+' : '−'}{Math.abs(me.gain).toLocaleString('en')}</p>}
-        {!me.right && <p>It was {state.question!.correct!.map((i) => state.question!.answers![i]).join(' or ')}.</p>}
-        {me.streak > 1 && <p className="stake">{me.streak} in a row. Your fizz bonus is growing.</p>}
-        <p>Place {me.rank} of {state.playerCount} with <strong><Rolling from={me.score - me.gain} to={me.score} /></strong></p>
+        <h1 className={me.right ? 'tada' : 'droop'}>{me.right ? t.play.right : played ? t.play.wrong : t.play.late}</h1>
+        {me.gain !== 0 && <p className="gain">{me.gain > 0 ? '+' : '−'}{n(Math.abs(me.gain))}</p>}
+        {!me.right && <p>{t.play.itWas(state.question!.correct!.map((i) => state.question!.answers![i]))}</p>}
+        {me.streak > 1 && <p className="stake">{t.play.streak(me.streak)}</p>}
+        <p>{t.play.placeWith(me.rank, state.playerCount)} <strong><Rolling from={me.score - me.gain} to={me.score} /></strong></p>
       </Stage>
     );
   }
@@ -116,18 +118,19 @@ export default function Play() {
     <Stage mood="berry" className="phone center">
       {me.rank <= 3 && <Splatter />}
       <Creature look={me.look} open={me.rank === 1} className="breathing" />
-      <h1>{me.rank === 1 ? 'Champion of goo' : `Place ${me.rank}`}</h1>
-      <p>{me.score.toLocaleString('en')} points among {state.playerCount} {state.playerCount === 1 ? 'player' : 'players'}</p>
-      <Link className="btn" to="/join">Leave room</Link>
+      <h1>{me.rank === 1 ? t.play.champion : t.place(me.rank)}</h1>
+      <p>{t.play.pointsAmong(n(me.score), state.playerCount)}</p>
+      <Link className="btn" to="/join">{t.play.leave}</Link>
     </Stage>
   );
 }
 
 /** Something to poke while waiting. */
 function Fidget({ look }: { look: Look }) {
+  const { t } = useLanguage();
   const [poke, setPoke] = useState({ n: 0, power: 0 });
   return (
-    <button type="button" className="fidget" aria-label="Poke your creature" onClick={() => {
+    <button type="button" className="fidget" aria-label={t.play.poke} onClick={() => {
       const power = pick(3);
       blurtSound(power);
       setPoke({ n: poke.n + 1, power });
@@ -139,8 +142,9 @@ function Fidget({ look }: { look: Look }) {
 }
 
 function Dresser({ code, problem, online, join }: { code: string; problem: string; online: boolean; join: (name: string, look: Look) => void }) {
+  const { t } = useLanguage();
   const [name, setName] = useState('');
-  const [look, setLook] = useState<Look>(() => ({ body: pick(BODIES.length), color: pick(COLORS.length), face: pick(FACES.length) }));
+  const [look, setLook] = useState<Look>(() => ({ body: pick(BODIES.length), color: pick(COLORS.length), face: pick(t.faces.length) }));
   const cycle = (part: keyof Look, size: number) => {
     sfx('pop');
     setLook((l) => ({ ...l, [part]: (l[part] + 1) % size }));
@@ -152,24 +156,26 @@ function Dresser({ code, problem, online, join }: { code: string; problem: strin
   }
   return (
     <Stage mood="lemon" className="phone center">
-      <h1>Room {code}</h1>
+      <h1>{t.play.room(code)}</h1>
       <Creature key={`${look.body}${look.color}${look.face}`} look={look} className="recoil" />
       <div className="parts">
-        <button type="button" className="btn small quiet" onClick={() => cycle('body', BODIES.length)}>Body: {BODIES[look.body].name}</button>
-        <button type="button" className="btn small quiet" onClick={() => cycle('color', COLORS.length)}>Goo: {COLOR_NAMES[look.color]}</button>
-        <button type="button" className="btn small quiet" onClick={() => cycle('face', FACES.length)}>Face: {FACES[look.face]}</button>
+        <button type="button" className="btn small quiet" onClick={() => cycle('body', BODIES.length)}>{t.play.body(t.bodies[look.body])}</button>
+        <button type="button" className="btn small quiet" onClick={() => cycle('color', COLORS.length)}>{t.play.goo(t.colors[look.color])}</button>
+        <button type="button" className="btn small quiet" onClick={() => cycle('face', t.faces.length)}>{t.play.face(t.faces[look.face])}</button>
       </div>
       <form className="name" onSubmit={submit}>
-        <label htmlFor="name">Your name</label>
+        <label htmlFor="name">{t.play.name}</label>
         <input id="name" value={name} maxLength={14} autoComplete="off" onChange={(e) => setName(e.target.value)} />
         {problem && <p className="problem" role="alert">{problem}</p>}
-        <button className="btn big" disabled={!name.trim() || !online}>{online ? 'Jump in' : 'Connecting'}</button>
+        <button className="btn big" disabled={!name.trim() || !online}>{online ? t.play.jumpIn : t.play.connecting}</button>
       </form>
+      <LanguageSelect />
     </Stage>
   );
 }
 
 function Pad({ state, answer, footer }: { state: RoomState; answer: (choice: number, power: number) => void; footer: React.ReactNode }) {
+  const { t, n } = useLanguage();
   const remaining = useRemaining(state);
   const { held, bind } = useHold(answer, state.endsAt);
   const power = held ? powerAt(held.ms) : 0;
@@ -193,8 +199,8 @@ function Pad({ state, answer, footer }: { state: RoomState; answer: (choice: num
       </div>
       <p key={held ? power : 'idle'} className={`stake ${held ? 'bump' : ''} level${power}`} aria-live="polite">
         {held
-          ? <><strong>{STAKES[power].name} {STAKES[power].times}</strong> {power && state.doublePoints ? `lose ${power * 500} if wrong` : STAKES[power].risk}</>
-          : 'Tap to blurt. Hold to raise the stakes.'}
+          ? <><strong>{t.stakes[power].name} {t.stakes[power].times}</strong> {power ? t.risk(n(power * (state.doublePoints ? 500 : 250))) : t.noRisk}</>
+          : t.tapOrHold}
       </p>
       {footer}
     </Stage>

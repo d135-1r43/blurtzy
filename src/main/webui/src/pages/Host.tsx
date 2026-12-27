@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { Player, RoomState } from '../api';
 import { playMusic, preloadMusic, sfx, type Theme } from '../audio';
+import { useLanguage, type Texts } from '../i18n';
 import { useRemaining, useRoom } from '../room';
 import { COLORS, Creature } from '../ui/Creature';
 import { Noisemaker } from '../ui/Noisemaker';
@@ -17,6 +18,8 @@ const long = (text: string, limit: number) => (text.length > limit ? 'long' : ''
 
 export default function Host() {
   const code = useParams().code!.toUpperCase();
+  const { t: all } = useLanguage();
+  const t = all.host;
   const room = useMemo(() => {
     const saved = localStorage.getItem(`blurtzy.host.${code}`);
     return saved ? (JSON.parse(saved) as { hostKey: string; joinBase: string }) : null;
@@ -78,8 +81,8 @@ export default function Host() {
   if (error || !state) {
     return (
       <Stage mood="pink" className="center">
-        <h1>{error ? 'This room is closed' : 'Opening the room'}</h1>
-        {error && <><p>{error.text}</p><Link className="btn" to="/quizzes">Back to my quizzes</Link></>}
+        <h1>{error ? t.closed : t.opening}</h1>
+        {error && <><p>{all.roomErrors[error.reason] ?? error.text}</p><Link className="btn" to="/quizzes">{t.back}</Link></>}
       </Stage>
     );
   }
@@ -87,13 +90,13 @@ export default function Host() {
   const next = (label: string, disabled = false) => (
     <button ref={onward} type="button" className="btn big" key={state.phase} autoFocus disabled={disabled} aria-keyshortcuts="Space" onClick={() => { sfx('pop'); send({ t: 'next' }); }}>
       {label}
-      {!disabled && <kbd aria-hidden="true">Space</kbd>}
+      {!disabled && <kbd aria-hidden="true">{t.space}</kbd>}
     </button>
   );
   const bar = (action?: React.ReactNode) => (
     <footer className="hostbar">
       <span className="roomcode">{code}</span>
-      <span>{online ? state.title : 'Connection lost, reconnecting'}</span>
+      <span>{online ? state.title : t.offline}</span>
       <MuteButton />
       {action}
     </footer>
@@ -103,15 +106,15 @@ export default function Host() {
   const screen = () => { switch (state.phase) {
     case 'LOBBY':
       return <Lobby state={state} joinBase={room?.joinBase ?? location.origin} kick={(id) => send({ t: 'kick', id })}
-        footer={bar(next(count ? `Start with ${count}` : 'Waiting for players', !count))} />;
+        footer={bar(next(count ? t.start(count) : t.waiting, !count))} />;
     case 'GET_READY':
       return (
         <Stage mood="lagoon" scene={state.phase + state.index} className="host ready">
-          <p className="progress">Question {state.index + 1} of {state.total}</p>
+          <p className="progress">{all.questionOf(state.index + 1, state.total)}</p>
           <h1 className={`question ${long(state.question!.text, 70)}`}><Words text={state.question!.text} /></h1>
-          {state.doublePoints && <p className="stake double">Final question. Everything counts double, losses too.</p>}
+          {state.doublePoints && <p className="stake double">{t.finalDouble}</p>}
           <Creature className="breathing" look={{ body: 4, color: 0, face: 1 }} />
-          {bar(next('Open answers'))}
+          {bar(next(t.openAnswers))}
         </Stage>
       );
     case 'ANSWERING':
@@ -120,10 +123,10 @@ export default function Host() {
           <h1 className={`question ${long(state.question!.text, 60)}`}>{state.question!.text}</h1>
           <div className="pressure">
             <Gauge fraction={remaining / state.totalMs} second={second} />
-            <p><strong><Bump value={state.answered ?? 0} /></strong> of {count} blurted</p>
+            <p><strong><Bump value={state.answered ?? 0} /></strong> {t.blurted(count)}</p>
           </div>
           <Answers state={state} />
-          {bar(next('Close answers'))}
+          {bar(next(t.closeAnswers))}
         </Stage>
       );
     case 'REVEAL':
@@ -132,14 +135,14 @@ export default function Host() {
           <h1 className={`question ${long(state.question!.text, 60)}`}>{state.question!.text}</h1>
           <p className="fact">{state.question!.fact}</p>
           <Answers state={state} />
-          {bar(next(last ? 'Crown the champion' : 'Show scores'))}
+          {bar(next(last ? t.crown : t.showScores))}
         </Stage>
       );
     case 'SCOREBOARD':
       return (
         <Stage mood="tangerine" scene={state.phase + state.index} className="host">
           <Race key={state.index} players={state.players!} first={state.index === 0} />
-          {bar(next(state.index + 2 === state.total ? 'Final question' : 'Next question'))}
+          {bar(next(state.index + 2 === state.total ? t.finalQuestion : t.nextQuestion))}
         </Stage>
       );
     case 'PODIUM':
@@ -148,7 +151,7 @@ export default function Host() {
           <Splatter amount={70} />
           <h1 className={long(state.title, 28)}>{state.title}</h1>
           <Podium players={state.players!} />
-          {bar(<Link className="btn big" to="/quizzes">Play another</Link>)}
+          {bar(<Link className="btn big" to="/quizzes">{t.again}</Link>)}
         </Stage>
       );
   } };
@@ -174,20 +177,21 @@ export default function Host() {
 }
 
 function Lobby({ state, joinBase, kick, footer }: { state: RoomState; joinBase: string; kick: (id: string) => void; footer: React.ReactNode }) {
+  const t = useLanguage().t.host;
   return (
     <Stage mood="lemon" className="host lobby">
       <section className="invite">
-        <div className="qr"><QRCodeSVG value={`${joinBase}/play/${state.code}`} size={220} fgColor="#2a1140" bgColor="#fff9fd" title="Scan to join" /></div>
+        <div className="qr"><QRCodeSVG value={`${joinBase}/play/${state.code}`} size={220} fgColor="#2a1140" bgColor="#fff9fd" title={t.scanTitle} /></div>
         <div>
-          <p>Scan, or open <strong>{joinBase.replace(/^https?:\/\//, '')}/join</strong> and shout</p>
+          <p>{t.scan[0]}<strong>{joinBase.replace(/^https?:\/\//, '')}/join</strong>{t.scan[1]}</p>
           <Letters className="shout" text={state.code} />
         </div>
       </section>
-      <ul className={`crowd ${state.players!.length > 24 ? 'packed' : ''}`} aria-label="Players">
-        {state.players!.length === 0 && <li className="empty">The goo is warm. Nobody has jumped in yet.</li>}
+      <ul className={`crowd ${state.players!.length > 24 ? 'packed' : ''}`} aria-label={t.players}>
+        {state.players!.length === 0 && <li className="empty">{t.empty}</li>}
         {[...state.players!].sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
           <li key={p.id} className={p.connected ? '' : 'away'}>
-            <button type="button" onClick={() => kick(p.id)} title={`Remove ${p.name}`} aria-label={`Remove ${p.name}`}>
+            <button type="button" onClick={() => kick(p.id)} title={t.remove(p.name)} aria-label={t.remove(p.name)}>
               <Creature look={p.look} calm={state.players!.length > 40} />
               <span>{p.name}</span>
             </button>
@@ -201,8 +205,9 @@ function Lobby({ state, joinBase, kick, footer }: { state: RoomState; joinBase: 
 
 /** A creature under pressure: it swells as time runs out. */
 function Gauge({ fraction, second }: { fraction: number; second: number }) {
+  const t = useLanguage().t.host;
   return (
-    <div className={`gauge ${second <= 5 ? 'panic' : ''}`} role="timer" aria-label={`${second} seconds left`}>
+    <div className={`gauge ${second <= 5 ? 'panic' : ''}`} role="timer" aria-label={t.secondsLeft(second)}>
       <div className="swell" style={{ transform: `scale(${0.62 + (1 - fraction) * 0.38})` }}>
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /></svg>
       </div>
@@ -215,6 +220,7 @@ function Gauge({ fraction, second }: { fraction: number; second: number }) {
 const MOST_FANS = 12;
 
 function Answers({ state }: { state: RoomState }) {
+  const t = useLanguage().t.host;
   const { answers = [], correct } = state.question!;
   return (
     <ol className={`answers n${answers.length} ${long(answers.reduce((a, b) => (b.length > a.length ? b : a)), 36)}`}>
@@ -237,8 +243,8 @@ function Answers({ state }: { state: RoomState }) {
             </div>
             {state.counts && (
               <div className={`votes ${state.counts[i] ? '' : 'none'}`}>
-                {verdict === 'yes' && <b>Right!</b>}
-                <strong role="img" aria-label={`Picked by ${state.counts[i]}`}>{state.counts[i]}</strong>
+                {verdict === 'yes' && <b>{t.right}</b>}
+                <strong role="img" aria-label={t.pickedBy(state.counts[i])}>{state.counts[i]}</strong>
               </div>
             )}
           </li>
@@ -249,17 +255,18 @@ function Answers({ state }: { state: RoomState }) {
 }
 
 /** One line of commentary about the top of the table. */
-function headline([a, b]: Player[], first: boolean) {
-  if (!a.score) return 'Nobody has a point yet';
-  if (b?.score === a.score) return `${a.name} and ${b.name} are tied`;
-  if (first) return `${a.name} strikes first`;
-  if (a.previousRank > 1) return `${a.name} takes the lead`;
+function headline([a, b]: Player[], first: boolean, t: Texts['host'], n: (x: number) => string) {
+  if (!a.score) return t.noPoints;
+  if (b?.score === a.score) return t.tied(a.name, b.name);
+  if (first) return t.first(a.name);
+  if (a.previousRank > 1) return t.lead(a.name);
   const gap = b ? a.score - b.score : Infinity;
-  return gap <= 300 ? `${b.name} is only ${gap} behind ${a.name}` : `${a.name} is still on top`;
+  return gap <= 300 ? t.close(b.name, n(gap), a.name) : t.onTop(a.name);
 }
 
 /** Goo race: shows the old standings, then everyone dashes to their new score, dripping goo, and the lanes swap places. */
 function Race({ players, first }: { players: Player[]; first: boolean }) {
+  const { t: { host: t }, n } = useLanguage();
   const top = players.slice(0, 7);
   const [gushed, setGushed] = useState(false);
   useEffect(() => {
@@ -271,7 +278,7 @@ function Race({ players, first }: { players: Player[]; first: boolean }) {
   }, []);
   const old = [...top].sort((a, b) => a.previousRank - b.previousRank);
   const best = Math.max(1, ...top.map((p) => Math.max(p.score, p.score - p.gain)));
-  const title = gushed ? headline(players, first) : 'Scores';
+  const title = gushed ? headline(players, first, t, n) : t.scores;
   return (
     <>
       <h1 className={`headline ${long(title, 28)}`} key={String(gushed)} aria-live="polite"><Words text={title} /></h1>
@@ -290,14 +297,14 @@ function Race({ players, first }: { players: Player[]; first: boolean }) {
               <div className={`rider ${gushed && climbed > 0 ? 'climbed' : ''} ${gushed && p.gain < 0 ? 'slipped' : ''}`}>
                 <Creature look={p.look} open={gushed && p.gain > 0} />
                 {gushed && p.rank === 1 && p.score > 0 && (
-                  <svg className="crown" viewBox="0 0 60 40" aria-label="Leader"><path d="M5 35 3 9l15 12L30 4l12 17L57 9l-2 26Z" /></svg>
+                  <svg className="crown" viewBox="0 0 60 40" aria-label={t.leader}><path d="M5 35 3 9l15 12L30 4l12 17L57 9l-2 26Z" /></svg>
                 )}
               </div>
               <div className="tally">
                 <span className="score"><Rolling from={before} to={shown} /></span>
-                {gushed && p.gain !== 0 && <span className={`chip ${p.gain < 0 ? 'loss' : ''}`}>{p.gain > 0 ? '+' : '−'}{Math.abs(p.gain).toLocaleString('en')}</span>}
-                {gushed && climbed > 0 && <span className="chip up">Up {climbed}</span>}
-                {gushed && p.streak > 1 && <span className="chip hot">{p.streak} in a row</span>}
+                {gushed && p.gain !== 0 && <span className={`chip ${p.gain < 0 ? 'loss' : ''}`}>{p.gain > 0 ? '+' : '−'}{n(Math.abs(p.gain))}</span>}
+                {gushed && climbed > 0 && <span className="chip up">{t.up(climbed)}</span>}
+                {gushed && p.streak > 1 && <span className="chip hot">{t.inARow(p.streak)}</span>}
               </div>
             </li>
           );
@@ -308,6 +315,7 @@ function Race({ players, first }: { players: Player[]; first: boolean }) {
 }
 
 function Podium({ players }: { players: Player[] }) {
+  const { n } = useLanguage();
   const order = [1, 0, 2].filter((i) => players[i]);
   return (
     <ol className="podium">
@@ -315,7 +323,7 @@ function Podium({ players }: { players: Player[] }) {
         <li key={players[i].id} className={`place p${i}`}>
           <Creature look={players[i].look} open={i === 0} />
           <strong>{players[i].name}</strong>
-          <div className="block"><b>{players[i].rank}</b><span>{players[i].score.toLocaleString('en')}</span></div>
+          <div className="block"><b>{players[i].rank}</b><span>{n(players[i].score)}</span></div>
         </li>
       ))}
     </ol>

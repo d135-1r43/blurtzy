@@ -11,6 +11,7 @@ import com.blurtzy.quiz.QuizResource;
 import com.blurtzy.quiz.QuizResource.Draft;
 import com.blurtzy.quiz.QuizResource.Full;
 import com.blurtzy.quiz.QuizResource.Summary;
+import com.blurtzy.quiz.Wording;
 
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.Tool.Annotations;
@@ -98,7 +99,7 @@ public class QuizTools {
     @Transactional
     Saved copy(@ToolArg(description = "Quiz id") long id) {
         load(id);
-        return saved(quizzes.copy(id));
+        return saved(quizzes.copy(id, Wording.EN));
     }
 
     @Tool(name = "delete_quiz", description = "Deletes a quiz with all its questions for good. Ask the user first.",

@@ -25,6 +25,8 @@ h2 { font-size: 1.75rem; }
 a { color: inherit; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 
+select.language { flex: none; width: auto; min-height: 2.75rem; padding: .3rem .8rem; border: 3px solid var(--ink); border-radius: 3rem; background: var(--milk); color: var(--ink); font: 800 1rem/1.2 var(--body); cursor: pointer; }
+
 /* ---- stage ---- */
 :is(.stage :is(h1, h2), .logo, .letters, .stakes strong, .block b, .plate strong, .tally .score, .votes strong, .gauge > .bump, .pressure strong, .gain, .stage .join label) {
   color: var(--fill, var(--milk)); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; stroke-linejoin: round;
@@ -460,6 +462,9 @@ textarea { resize: vertical; display: block; }
 }
 
 @media (max-width: 640px) {
+  .sitenav { flex-wrap: wrap; gap: .5rem; padding-inline: .75rem; }
+  .sitenav .language { order: 1; }
+  .sitenav .btn { padding-inline: .7rem; white-space: nowrap; }
   .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .mascot { width: 11rem; }
   .lede { font-size: 1.125rem; margin-inline: auto; }
