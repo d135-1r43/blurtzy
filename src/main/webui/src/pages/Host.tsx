@@ -53,6 +53,28 @@ export default function Host() {
     if (phase === 'ANSWERING' && second > 0 && second <= 5) sfx('tick');
   }, [phase, second]);
 
+  // Space moves the game on wherever the last click went. Controls reached with Tab keep the key for themselves.
+  const onward = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    // Keyboard presses arrive as clicks too, with a count of 0.
+    const click = (e: MouseEvent) => {
+      if (!e.detail) return;
+      (document.activeElement as HTMLElement | null)?.blur();
+      onward.current?.focus();
+    };
+    const press = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || !onward.current || document.activeElement !== document.body) return;
+      e.preventDefault();
+      if (!e.repeat) onward.current.click();
+    };
+    addEventListener('click', click);
+    addEventListener('keydown', press);
+    return () => {
+      removeEventListener('click', click);
+      removeEventListener('keydown', press);
+    };
+  }, []);
+
   if (error || !state) {
     return (
       <Stage mood="pink" className="center">
@@ -63,7 +85,10 @@ export default function Host() {
   }
 
   const next = (label: string, disabled = false) => (
-    <button type="button" className="btn big" key={state.phase} autoFocus disabled={disabled} onClick={() => { sfx('pop'); send({ t: 'next' }); }}>{label}</button>
+    <button ref={onward} type="button" className="btn big" key={state.phase} autoFocus disabled={disabled} aria-keyshortcuts="Space" onClick={() => { sfx('pop'); send({ t: 'next' }); }}>
+      {label}
+      {!disabled && <kbd aria-hidden="true">Space</kbd>}
+    </button>
   );
   const bar = (action?: React.ReactNode) => (
     <footer className="hostbar">

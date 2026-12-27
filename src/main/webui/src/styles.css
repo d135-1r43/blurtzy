@@ -176,6 +176,9 @@ textarea { resize: vertical; display: block; }
 .hostbar > :nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roomcode { font: 400 var(--t2)/1 var(--display); }
 .hostbar .btn { font-size: var(--t3); white-space: nowrap; }
+/* A key to press, bobbing as if somebody did */
+.hostbar kbd { margin-left: .8em; padding: .25em .75em .3em; border: 3px solid var(--ink); border-radius: .5em; background: var(--milk); box-shadow: 0 .2em 0 var(--ink); font: 800 .7em/1 var(--body); letter-spacing: 0; animation: keypress 2s ease-in-out infinite; }
+@media (hover: none) { .hostbar kbd { display: none; } }
 .question { max-width: 24ch; margin-inline: auto; }
 .host:not(.ready) > .question { max-width: 54ch; }
 .ready { align-items: center; justify-content: center; text-align: center; }
@@ -426,6 +429,7 @@ textarea { resize: vertical; display: block; }
 @keyframes throb { 50% { transform: scale(1.07); } }
 @keyframes tada { from { transform: scale(.2) rotate(-14deg); opacity: 0; } }
 @keyframes droop { from { transform: translateY(-1.5rem) rotate(7deg); opacity: 0; } }
+@keyframes keypress { 0%, 70%, 100% { transform: none; box-shadow: 0 .2em 0 var(--ink); } 80%, 86% { transform: translateY(.2em); box-shadow: 0 0 0 var(--ink); } }
 @keyframes nudge { 0%, 88%, 100% { transform: none; } 91% { transform: scale(1.06) rotate(-2deg); } 94% { transform: scale(1.06) rotate(2deg); } 97% { transform: scale(.98); } }
 @keyframes squash-in { from { transform: scale(.7, .3); opacity: 0; } }
 @keyframes roll-in { from { translate: -110vw 0; } }
@@ -469,6 +473,7 @@ textarea { resize: vertical; display: block; }
   .hostbar > :nth-child(-n + 2) { display: none; }
   .hostbar .btn { font-size: 1.125rem; padding: .5rem .9rem; }
   .hostbar .big { margin-left: auto; }
+  .hostbar kbd { display: none; }
   .hostbar .btn.small { font-size: 1rem; padding-inline: .7rem; }
   .podium { min-height: 26rem; }
   .headline { white-space: normal; }
