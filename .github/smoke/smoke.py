@@ -67,7 +67,8 @@ except urllib.error.HTTPError as error:
     pointer = re.search('resource_metadata="([^"]+)"', error.headers.get("WWW-Authenticate", ""))
     check("assistants must sign in", (error.code, bool(pointer)), (401, True))
 resource = json.loads(visitor.open(pointer.group(1))[1])
-check("assistants learn where", resource, {"resource": BASE + "/mcp", "authorization_servers": [BASE + "/auth/realms/blurtzy"]})
+check("assistants learn where", resource, {"resource": BASE + "/mcp", "authorization_servers": [BASE + "/auth/realms/blurtzy"],
+                                           "scopes_supported": ["openid"]})
 sign_in = json.loads(visitor.open(resource["authorization_servers"][0] + "/.well-known/openid-configuration")[1])
 check("assistants need no registration", sign_in.get("client_id_metadata_document_supported"), True)
 
