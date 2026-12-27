@@ -3,14 +3,14 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.blurtzy</groupId>
     <artifactId>blurtzy</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1-SNAPSHOT</version>
     <packaging>quarkus</packaging>
 
     <scm>
         <connection>scm:git:https://github.com/d135-1r43/blurtzy.git</connection>
         <developerConnection>scm:git:git@github.com:d135-1r43/blurtzy.git</developerConnection>
         <url>https://github.com/d135-1r43/blurtzy</url>
-        <tag>v1.2.0</tag>
+        <tag>HEAD</tag>
     </scm>
 
     <properties>
