@@ -4,7 +4,7 @@ import { LOGIN, REGISTER } from '../api';
 import { playMusic } from '../audio';
 import { COLORS, Creature } from '../ui/Creature';
 import { Noisemaker } from '../ui/Noisemaker';
-import { Burst, Letters, Splatter, Stage } from '../ui/bits';
+import { Band, Burst, Letters, Splatter, Stage, Words } from '../ui/bits';
 import { powerAt, STAKES, useHold } from '../ui/useHold';
 
 const LANES = [
@@ -12,6 +12,8 @@ const LANES = [
   { name: 'Tom', score: '2,903', run: '58%', look: { body: 5, color: 6, face: 4 } },
   { name: 'Oma', score: '2,405', run: '46%', look: { body: 2, color: 0, face: 2 } },
 ];
+
+const FANS = [[0, 0, 0], [5, 5, 4], [2, 3, 1], [1, 1, 5], [4, 4, 3], [3, 6, 2], [1, 4, 4], [2, 7, 0]].map(([body, color, face]) => ({ body, color, face }));
 
 export default function Home() {
   const signedIn = localStorage.getItem('blurtzy.signedIn') === 'yes';
@@ -41,14 +43,14 @@ export default function Home() {
     : <a className="btn big" href={REGISTER}>Create an account</a>;
   const ms = held?.ms ?? 0;
   return (
-    <Stage mood="pink" className="landing">
+    <Stage mood="pink" className="landing" bare>
       <nav className="sitenav">
         <Link className="btn small" to="/join">Join a game</Link>
         {!signedIn && <a className="btn small" href={LOGIN}>Log in</a>}
       </nav>
-      {blurts.power === 2 && <Splatter key={blurts.n} amount={30} />}
+      {blurts.power === 2 && <Splatter key={blurts.n} amount={44} />}
 
-      <section className="band">
+      <Band mood="pink" top>
         <div className="hero">
           <div className="try">
             <button ref={mascot} type="button" className={`mascot ${held ? `power${powerAt(held.ms)}` : ''}`} aria-label="Hold to inflate, let go to blurt" {...bind(0)}
@@ -67,40 +69,40 @@ export default function Home() {
             <p className="aside">Only the host needs an account. Players join with a code.</p>
           </div>
         </div>
-      </section>
+      </Band>
 
-      <section className="band mood-lemon">
+      <Band mood="lemon">
         <div className="step">
           <div>
-            <h2>Write a quiz</h2>
+            <h2><Words text="Write a quiz" /></h2>
             <p>Type a question, two to four answers, and mark what's right. It saves as you go, and your quizzes stay private to your account.</p>
           </div>
           <div className="sheet" aria-hidden="true">
-            <b>What shape is wombat poo?</b>
-            <span><Noisemaker index={0} />Star</span>
-            <span className="is-right"><Noisemaker index={1} />Cube<small>Right</small></span>
-            <span><Noisemaker index={2} />Spiral</span>
+            <b>How many hearts does an octopus have?</b>
+            <span><Noisemaker index={0} />One</span>
+            <span className="is-right"><Noisemaker index={1} />Three<small>Right</small></span>
+            <span><Noisemaker index={2} />Eight</span>
           </div>
         </div>
-      </section>
+      </Band>
 
-      <section className="band mood-lagoon">
+      <Band mood="lagoon">
         <div className="step">
           <div>
-            <h2>Shout the room code</h2>
+            <h2><Words text="Shout the room code" /></h2>
             <p>Put Blurtzy on the big screen. Everyone scans the code or types five letters, builds a creature, and they're in. No app, no sign-up.</p>
           </div>
           <div className="room" aria-hidden="true">
-            <p className="letters shout">ZOBAL</p>
+            <p className="letters shout">{[...'ZOBAL'].map((c, i) => <span key={c} style={{ '--i': i } as CSSProperties}>{c}</span>)}</p>
             <ul>{[0, 1, 3, 5, 4].map((body, i) => <li key={body}><Creature look={{ body, color: (i * 3 + 1) % 8, face: i }} open={i % 2 === 0} /></li>)}</ul>
           </div>
         </div>
-      </section>
+      </Band>
 
-      <section className="band mood-tangerine">
+      <Band mood="tangerine">
         <div className="step">
           <div>
-            <h2>Hold it in, if you dare</h2>
+            <h2><Words text="Hold it in, if you dare" /></h2>
             <p>Tap an answer and you're safe. Keep holding and it swells: more points if you're right, points gone if you're wrong.</p>
           </div>
           <ol className="stakes">
@@ -109,12 +111,12 @@ export default function Home() {
             ))}
           </ol>
         </div>
-      </section>
+      </Band>
 
-      <section className="band mood-berry">
+      <Band mood="berry">
         <div className="step">
           <div>
-            <h2>Watch the scores gush</h2>
+            <h2><Words text="Watch the scores gush" /></h2>
             <p>After every question the goo races ahead, leaders get overtaken, and the final question counts double. Then the champion gets the crown.</p>
           </div>
           <ol className="lanes">
@@ -123,14 +125,15 @@ export default function Home() {
             ))}
           </ol>
         </div>
-      </section>
+      </Band>
 
-      <section className="band mood-pink">
+      <Band mood="pink">
         <div className="finale">
-          <h2>Your turn to ask the questions</h2>
+          <h2><Words text="Your turn to ask the questions" /></h2>
           <div className="cta">{start}</div>
+          <ul className="fans" aria-hidden="true">{FANS.map((look, i) => <li key={i} style={{ '--i': i } as CSSProperties}><Creature look={look} open={i % 2 === 0} /></li>)}</ul>
         </div>
-      </section>
+      </Band>
     </Stage>
   );
 }

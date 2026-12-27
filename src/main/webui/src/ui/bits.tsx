@@ -1,13 +1,13 @@
-import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { toggleMuted, useMuted } from '../audio';
 import { COLORS } from './Creature';
 
 export type Mood = 'pink' | 'lemon' | 'lagoon' | 'tangerine' | 'berry';
 
-interface StageProps { mood: Mood; scene?: string; className?: string; children: ReactNode }
+interface StageProps { mood: Mood; scene?: string; className?: string; bare?: boolean; children: ReactNode }
 
-/** Full-screen stage with dripping goo and rising bubbles. A new `scene` wipes a curtain of goo upwards. */
-export function Stage({ mood, scene = '', className = '', children }: StageProps) {
+/** Moving pattern of the mood with rising bubbles, and goo dripping from the top unless `dry`. */
+function Ambient({ dry = false }: { dry?: boolean }) {
   const bubbles = useMemo(() => Array.from({ length: 12 }, (_, i) => ({
     left: `${(i * 8.3 + Math.random() * 7).toFixed(1)}%`,
     width: `${14 + Math.random() * 46}px`,
@@ -16,19 +16,46 @@ export function Stage({ mood, scene = '', className = '', children }: StageProps
     '--sway': `${Math.random() * 80 - 40}px`,
   } as CSSProperties)), []);
   return (
+    <div className="ambient" aria-hidden="true">
+      <i className="pattern" />
+      {bubbles.map((style, i) => <i key={i} className="bubble" style={style} />)}
+      {!dry && [12, 37, 63, 88].map((x, i) => <i key={x} className="drop" style={{ left: `${x}%`, animationDelay: `${i * 2.3 + 1}s` }} />)}
+      {!dry && <div className="drips" />}
+    </div>
+  );
+}
+
+/** Full-screen stage. A new `scene` wipes a curtain of goo upwards; a `bare` one leaves the backdrop to its bands. */
+export function Stage({ mood, scene = '', className = '', bare = false, children }: StageProps) {
+  return (
     <main className={`stage mood-${mood} ${className}`}>
-      <div className="ambient" aria-hidden="true">
-        {bubbles.map((style, i) => <i key={i} className="bubble" style={style} />)}
-        {[12, 37, 63, 88].map((x, i) => <i key={x} className="drop" style={{ left: `${x}%`, animationDelay: `${i * 2.3 + 1}s` }} />)}
-        <div className="drips" />
-      </div>
+      {!bare && <Ambient />}
       {children}
       <div className="curtain" key={mood + scene} aria-hidden="true"><i /></div>
     </main>
   );
 }
 
-/** Text whose letters bounce in and then keep rippling. */
+/** One stripe of the landing page. Its animations, entrances included, only run while it is on screen. */
+export function Band({ mood, top = false, children }: { mood: Mood; top?: boolean; children: ReactNode }) {
+  const band = useRef<HTMLElement>(null);
+  const [on, setOn] = useState(top);
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => setOn(entry.isIntersecting), { rootMargin: '0px 0px -20%' });
+    watcher.observe(band.current!);
+    return () => watcher.disconnect();
+  }, []);
+  return <section ref={band} className={`band mood-${mood} ${on ? 'on' : ''}`}><Ambient dry={!top} />{children}</section>;
+}
+
+/** The name in its candy colours. */
+export const Logo = () => (
+  <span className="logo" role="img" aria-label="Blurtzy">
+    {[...'Blurtzy'].map((c, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as CSSProperties}>{c}</span>)}
+  </span>
+);
+
+/** Text whose letters slam in and then keep waving. */
 export function Letters({ text, className = '' }: { text: string; className?: string }) {
   return (
     <h1 className={`letters ${className}`} aria-label={text}>

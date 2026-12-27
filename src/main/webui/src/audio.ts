@@ -198,18 +198,23 @@ function noise({ from, to = from, at = 0, dur, gain = 0.3, q = 1 }: Omit<Tone, '
 const notes = (list: number[], step: number, dur: number, type: OscillatorType, gain = 0.2) =>
   list.forEach((f, i) => tone({ from: f, at: i * step, dur, type, gain }));
 
-const blurt = (pitch: number, dur: number, gain: number) => {
-  tone({ from: pitch, to: pitch * 0.45, dur, type: 'sawtooth', gain, wobble: 27 });
-  noise({ from: 900, to: 200, dur: dur * 0.8, gain: gain * 0.8 });
+/** A bubble of goo bursting: a round bloop, a soft splash and droplets landing. No buzzing, or it sounds like a fart. */
+const goo = (pitch: number, dur: number, gain: number, droplets: number) => {
+  tone({ from: pitch, to: pitch * 3, dur, gain });
+  noise({ from: 1600, to: 500, at: dur * 0.7, dur: dur * 1.2, gain: gain * 0.45, q: 0.8 });
+  for (let i = 0; i < droplets; i++) {
+    const drop = 500 + Math.random() * 700;
+    tone({ from: drop, to: drop * 1.9, at: dur + i * 0.055 + Math.random() * 0.03, dur: 0.07, gain: gain * 0.4 });
+  }
 };
 
 const synth = {
   pop: () => tone({ from: 320, to: 980, dur: 0.09, gain: 0.3 }),
   join: () => { tone({ from: 180, to: 620, dur: 0.16, gain: 0.3 }); tone({ from: 700, to: 1100, at: 0.12, dur: 0.1 }); },
   leave: () => tone({ from: 620, to: 140, dur: 0.25, gain: 0.25 }),
-  'blurt-small': () => blurt(260, 0.18, 0.18),
-  'blurt-big': () => blurt(190, 0.36, 0.24),
-  'blurt-mega': () => { blurt(140, 0.75, 0.32); tone({ from: 90, to: 35, dur: 0.6, gain: 0.45 }); },
+  'blurt-small': () => goo(260, 0.1, 0.3, 1),
+  'blurt-big': () => goo(190, 0.15, 0.38, 4),
+  'blurt-mega': () => { goo(130, 0.2, 0.45, 9); tone({ from: 110, to: 45, dur: 0.35, gain: 0.4 }); },
   ready: () => { [0, 0.9, 1.8].forEach((at) => tone({ from: 440, to: 470, at, dur: 0.16, type: 'triangle', gain: 0.3 })); tone({ from: 880, at: 2.7, dur: 0.4, type: 'triangle', gain: 0.3 }); },
   tick: () => tone({ from: 1250, to: 900, dur: 0.05, type: 'square', gain: 0.08 }),
   'times-up': () => { tone({ from: 330, to: 90, dur: 0.6, type: 'sawtooth', gain: 0.18, wobble: 9 }); noise({ from: 2000, to: 150, dur: 0.4 }); },

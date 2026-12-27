@@ -1,11 +1,12 @@
 # One-shot sounds
 
-The effects are Suno one-shots, trimmed and levelled, in `src/main/webui/public/sfx/`. Only `wrong`
-is synthesised in `src/main/webui/src/audio.ts`: Suno's take came out as a cheerful glockenspiel.
+The effects are Suno one-shots, trimmed and levelled, in `src/main/webui/public/sfx/`. `wrong` and
+the three blurts are synthesised in `src/main/webui/src/audio.ts`: Suno's `wrong` came out as a cheerful
+glockenspiel, and its blurts sounded like farts. Those blurt files are still there, for the promo video only.
 To replace a sound, put an MP3 or WAV in that folder and name it in `manifest.json`:
 
 ```json
-{ "blurt-mega": "blurt-mega.mp3", "champion": "champion.wav" }
+{ "pop": "pop.mp3", "champion": "champion.wav" }
 ```
 
 Anything not in the manifest falls back to a built-in synth sound.
@@ -14,7 +15,7 @@ Anything not in the manifest falls back to a built-in synth sound.
 
 | Source | Best for | Note |
 | --- | --- | --- |
-| **Your own mouth** | the three blurts, pop, wrong | Lip raspberries into a phone suit this game better than any library. |
+| **Your own mouth** | pop, wrong | Record close to a phone. |
 | **Suno Sounds** | everything else | One-shot mode, two variants per prompt. 1 credit each when checked in December 2026. |
 | **ElevenLabs Sound Effects** | very specific foley | Text to sound, good at cartoon noises. |
 | **Kenney.nl** | pops, clicks, UI | Free game audio packs, CC0. |
@@ -30,9 +31,9 @@ Check the licence of each file before you publish the game.
 | `pop` | buttons, changing your creature | 0.1 s | single tiny wet bubble pop, dry, close |
 | `join` | a player lands in the lobby | 0.4 s | rubbery blob drops into jelly, springy boing, cute |
 | `leave` | a player leaves or is removed | 0.4 s | small balloon deflates and slurps down a drain |
-| `blurt-small` | tap answer | 0.3 s | short cheeky lip raspberry, dry, cartoon |
-| `blurt-big` | medium hold | 0.5 s | fat wobbly lip raspberry with slime splat |
-| `blurt-mega` | full hold | 1 s | enormous slobbery monster burp exploding into slime, deep sub thump |
+| `blurt-small` | tap answer | 0.3 s | small goo bubble pops, round and wet, no raspberry |
+| `blurt-big` | medium hold | 0.5 s | fat goo bubble bursts with a splash and a few droplets, no raspberry |
+| `blurt-mega` | full hold | 1 s | huge goo bubble bursts, deep thump, droplets raining down, no raspberry or burp |
 | `ready` | question appears | 3.5 s | three rubber plunger plops counting down, then a bright boing on the fourth beat |
 | `tick` | each of the last 5 seconds | 0.1 s | single tight wooden tock with a water drop |
 | `times-up` | answers close | 0.8 s | squeaky balloon released, ends in a splat |

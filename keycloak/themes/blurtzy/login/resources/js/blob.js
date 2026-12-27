@@ -2,6 +2,19 @@
 addEventListener('DOMContentLoaded', () => {
   const header = document.getElementById('kc-header');
   if (!header) return;
+  const name = document.getElementById('kc-header-wrapper');
+  if (name) {
+    const text = name.textContent.trim();
+    name.classList.add('candy');
+    name.setAttribute('role', 'img');
+    name.setAttribute('aria-label', text);
+    name.replaceChildren(...[...text].map((c, i) => {
+      const letter = document.createElement('span');
+      letter.textContent = c;
+      letter.style.setProperty('--i', i);
+      return letter;
+    }));
+  }
   const failed = document.querySelector('.pf-m-danger, .pf-m-error, [aria-invalid="true"]');
   header.insertAdjacentHTML('afterbegin', `
     <svg id="blob" viewBox="0 0 100 100" aria-hidden="true">

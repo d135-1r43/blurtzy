@@ -3,14 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError, LOGIN, openRoom, type QuizSummary } from '../api';
 import { playMusic } from '../audio';
 import { blankQuestion } from '../quiz';
-import { Desk, LogOut } from '../ui/Desk';
+import { Desk, MainBar } from '../ui/Desk';
 
 const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function Quizzes() {
   const go = useNavigate();
   const [quizzes, setQuizzes] = useState<QuizSummary[] | null>(null);
-  const [username, setUsername] = useState('');
   const [problem, setProblem] = useState('');
   const [doomed, setDoomed] = useState<QuizSummary | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,7 +29,7 @@ export default function Quizzes() {
   useEffect(() => {
     playMusic(null);
     attempt('Your quizzes did not load.', async () => {
-      await Promise.all([load(), api.me().then((me) => setUsername(me.username))]);
+      await load();
       localStorage.setItem('blurtzy.signedIn', 'yes');
     });
   }, []);
@@ -42,7 +41,7 @@ export default function Quizzes() {
   });
 
   return (
-    <Desk bar={<><span className="spacer" /><span className="account">{username}</span><Link to="/assistants">AI assistants</Link><LogOut /></>}>
+    <Desk bar={<MainBar />}>
       <div className="page">
         <div className="pagehead">
           <h1>Quizzes</h1>

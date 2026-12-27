@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { playMusic, sfx } from '../audio';
 import { Creature } from '../ui/Creature';
-import { Stage } from '../ui/bits';
+import { Logo, Stage } from '../ui/bits';
 
 /** Where players without a QR scanner type the room code. */
 export default function Join() {
@@ -29,6 +29,7 @@ export default function Join() {
 
   return (
     <Stage mood="lemon" className="center joinpage">
+      <Link className="wordmark" to="/"><Logo /></Link>
       <Creature look={{ body: 4, color: 4, face: 5 }} open={code.length > 0} />
       <form className="join" onSubmit={join}>
         <label htmlFor="code">Room code</label>

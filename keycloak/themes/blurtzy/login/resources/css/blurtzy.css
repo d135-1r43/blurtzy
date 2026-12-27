@@ -13,13 +13,23 @@
 }
 
 .login-pf body, body#keycloak-bg { background: var(--pink); color: var(--ink); font: 700 1.0625rem/1.45 'Nunito Variable', system-ui, sans-serif; min-height: 100dvh; }
-body::before { content: ''; position: fixed; z-index: 0; inset: 0 0 auto; height: 90px; background: var(--lemon); -webkit-mask: var(--drips) repeat-x; mask: var(--drips) repeat-x; transform-origin: top; animation: ooze 5s ease-in-out infinite; }
+body::before { content: ''; position: fixed; z-index: 1; pointer-events: none; inset: 0 0 auto; height: 90px; background: var(--lemon); -webkit-mask: var(--drips) repeat-x; mask: var(--drips) repeat-x; transform-origin: top; animation: ooze 5s ease-in-out infinite; }
 
-.pf-v5-c-login { position: relative; min-height: 100dvh; padding: 6rem 1rem 2rem; display: grid; align-items: center; background: none; }
+body::after { content: ''; position: fixed; z-index: 0; inset: 50% auto auto 50%; width: 260vmax; height: 260vmax; margin: -130vmax; background: repeating-conic-gradient(#ff94c9 0 12deg, #0000 12.1deg 24deg); pointer-events: none; animation: turn 60s linear infinite; }
+html { overflow-x: clip; }
+.pf-v5-c-login { z-index: 1; position: relative; min-height: 100dvh; padding: 6rem 1rem 2rem; display: grid; align-items: center; background: none; }
 .pf-v5-c-login__container { display: block; width: min(100%, 28rem); max-width: none; margin: 0 auto; padding: 0; }
 
 .pf-v5-c-login__header { display: flex; align-items: flex-end; justify-content: center; gap: .75rem; margin: 0; padding: 0 1rem; color: var(--ink); }
-#kc-header #kc-header-wrapper { margin: 0; padding: 0 0 .9rem; font: 400 3.5rem/1 'Lilita One', system-ui, sans-serif; letter-spacing: .012em; text-transform: none; color: var(--ink) !important; white-space: nowrap; }
+#kc-header #kc-header-wrapper { margin: 0; padding: 0 0 .9rem; font: 400 3.5rem/1 'Lilita One', system-ui, sans-serif; letter-spacing: .012em; text-transform: uppercase; color: var(--ink) !important; white-space: nowrap; }
+/* The name in its candy colours, as in the app; blob.js splits it into letters */
+.candy span { display: inline-block; margin-inline: .022em; -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; filter: drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)); animation: wave 1.9s ease-in-out calc(var(--i) * 120ms) infinite; }
+.candy :nth-child(6n + 1) { color: #ffe45c; }
+.candy :nth-child(6n + 2) { color: #3ad9cf; }
+.candy :nth-child(6n + 3) { color: #ffa03d; }
+.candy :nth-child(6n + 4) { color: #8ce65a; }
+.candy :nth-child(6n + 5) { color: #fff9fd; }
+.candy :nth-child(6n) { color: #8f9bff; }
 #blob { width: 7rem; margin-bottom: -.45rem; overflow: visible; }
 #blob .bod { transform-box: fill-box; transform-origin: 50% 100%; animation: squish 2.6s ease-in-out infinite; }
 #blob .pupil { transform: translate(var(--x, 0), var(--y, 0)); transition: transform .12s; }
@@ -75,8 +85,10 @@ a:hover { color: var(--ink); text-decoration-thickness: 3px; }
 .pf-v5-c-alert__title, .pf-v5-c-alert__icon { color: var(--milk); font-weight: 700; }
 .pf-v5-c-helper-text__item-text.pf-m-error { color: #a3005c; font-weight: 800; }
 
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes wave { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-.07em) rotate(-3deg); } 75% { transform: translateY(.05em) rotate(2.5deg); } }
 @keyframes ooze { 50% { transform: scaleY(1.14); } }
 @keyframes squish { 50% { transform: scale(1.05, .94); } }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @media (max-width: 30rem) { #kc-header-wrapper { font-size: 2.75rem; } #blob { width: 5.5rem; } }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

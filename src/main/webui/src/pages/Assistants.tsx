@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { playMusic } from '../audio';
-import { Desk, LogOut } from '../ui/Desk';
+import { Desk, MainBar } from '../ui/Desk';
 
 const ADDRESS = `${location.origin}/mcp`;
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -32,7 +32,7 @@ function Snippet({ text, label }: { text: string; label: string }) {
 export default function Assistants() {
   useEffect(() => playMusic(null), []);
   return (
-    <Desk bar={<><span className="spacer" /><Link to="/quizzes">All quizzes</Link>{localStorage.getItem('blurtzy.signedIn') && <LogOut />}</>}>
+    <Desk bar={<MainBar />}>
       <article className="page guide">
         <h1>Write quizzes with an AI assistant</h1>
         <p>Connect your assistant to Blurtzy and it can create, read, change, duplicate and delete your quizzes. This works through MCP, a standard for connecting assistants to other apps. You need this address:</p>
