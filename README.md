@@ -28,6 +28,9 @@ This also starts Postgres and Keycloak from `compose-devservices.yml`. Open <htt
 `dev` with the password `blurtzy-dev`, or register (any address works, no mail is sent). Phones must be on the same network; the lobby shows
 this computer's LAN address. Host from `localhost`: the login only accepts that address in development.
 
+The `dev` account always has a **Sample quiz**, from `src/main/resources/db/dev/`. If you delete it, it is back after the
+next start; your edits to it stay. If it is missing, your `.dev-db/` is older than this feature.
+
 Development data lives in `.dev-db/`; delete that folder to start over. Keycloak's admin console is at
 <http://localhost:8180/auth/admin> (admin / admin).
 

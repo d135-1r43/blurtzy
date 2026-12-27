@@ -2,6 +2,7 @@
   "realm": "blurtzy",
   "users": [
     {
+      "id": "40744fa8-61fe-4aed-84e3-9c43adf39b60",
       "username": "dev",
       "email": "dev@example.test",
       "emailVerified": true,

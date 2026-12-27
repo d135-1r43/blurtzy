@@ -1,0 +1,61 @@
+package com.blurtzy;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
+
+import java.io.File;
+import java.util.Map;
+
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+
+import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
+import io.restassured.http.ContentType;
+import io.restassured.path.json.JsonPath;
+import io.restassured.specification.RequestSpecification;
+import jakarta.inject.Inject;
+
+/** The quiz that dev mode puts into the "dev" account. */
+@QuarkusTest
+@TestProfile(SampleQuizTest.DevData.class)
+class SampleQuizTest {
+
+    /** The id Keycloak gives the account, which is what the quiz has to belong to. */
+    static final String DEV = JsonPath.from(new File("keycloak/dev-users.json")).getString("users[0].id");
+
+    public static class DevData implements QuarkusTestProfile {
+        @Override
+        public Map<String, String> getConfigOverrides() {
+            return Map.of("quarkus.flyway.locations", "db/migration,db/dev",
+                    "quarkus.security.users.embedded.users.\"" + DEV + "\"", "dev");
+        }
+    }
+
+    @Inject
+    Flyway flyway;
+
+    private static RequestSpecification as(String user, String password) {
+        return given().auth().preemptive().basic(user, password).contentType(ContentType.JSON);
+    }
+
+    @Test
+    void belongsToTheDevAccountAndComesBackWithoutLosingEdits() {
+        as(DEV, "dev").delete("/api/quizzes/-1").then().statusCode(204);
+        flyway.migrate();
+        as(DEV, "dev").get("/api/quizzes").then().statusCode(200)
+                .body("title", contains("Sample quiz")).body("ready", contains(true));
+        as("alice", "alice").get("/api/quizzes/-1").then().statusCode(404);
+        as(DEV, "dev").body("{\"quizId\":-1}").post("/api/games").then().statusCode(201);
+
+        Map<String, Object> quiz = as(DEV, "dev").get("/api/quizzes/-1").then()
+                .body("questions", hasSize(5)).extract().as(Map.class);
+        Map<String, Object> draft = Map.of("title", "Edited", "questions", quiz.get("questions"), "version", quiz.get("version"));
+        // Passes the same length checks as the editor
+        as(DEV, "dev").body(draft).put("/api/quizzes/-1").then().statusCode(200);
+        flyway.migrate();
+        as(DEV, "dev").get("/api/quizzes").then().body("title", contains("Edited"));
+    }
+}
