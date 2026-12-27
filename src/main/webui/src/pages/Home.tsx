@@ -56,7 +56,7 @@ export default function Home() {
         <div className="hero">
           <div className="try">
             <button ref={mascot} type="button" className={`mascot ${held ? `power${powerAt(held.ms)}` : ''}`} aria-label="Hold to inflate, let go to blurt" {...bind(0)}
-              style={{ transform: `scale(${1 + ms / 5500}, ${1 + ms / 7500})` }}>
+              style={{ '--puffx': 1 + ms / 5500, '--puffy': 1 + ms / 7500 } as CSSProperties}>
               <Creature key={blurts.n} className={blurts.n ? 'recoil' : ''} look={{ body: 0, color: 2, face: 0 }} open={!held} />
               {blurts.n > 0 && <Burst key={`b${blurts.n}`} power={blurts.power} />}
             </button>

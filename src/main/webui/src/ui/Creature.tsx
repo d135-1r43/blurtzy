@@ -20,6 +20,8 @@ export const BODIES = [
 ];
 
 export const COLORS = ['#ff7dbd', '#ffa03d', '#ffe45c', '#8ce65a', '#3ad9cf', '#8f9bff', '#cf8bff', '#fff9fd'];
+/** Blush for each colour: pink turns muddy on the cool ones, so those blush in a deeper shade of themselves. */
+const CHEEKS = ['#ff4d94', '#ff6f3d', '#ffa24d', '#52c93a', '#1fb5c7', '#b07cff', '#f06fd8', '#ff9fc4'];
 export const FACES = ['Wide awake', 'One big eye', 'Sleepy', 'Goofy', 'Fierce', 'Three eyes'];
 
 const INK = '#2a1140';
@@ -29,16 +31,17 @@ function Eye({ x, y, r }: { x: number; y: number; r: number }) {
     <>
       <circle cx={x} cy={y} r={r} fill="#fff" />
       <g className="pupil">
-        <circle cx={x} cy={y + 0.5} r={r * 0.52} fill={INK} />
-        <circle cx={x + r * 0.18} cy={y + 0.5 - r * 0.2} r={r * 0.18} fill="#fff" />
+        <circle cx={x} cy={y + 0.5} r={r * 0.56} fill={INK} />
+        <circle cx={x + r * 0.2} cy={y + 0.5 - r * 0.22} r={r * 0.2} fill="#fff" />
+        <circle cx={x - r * 0.22} cy={y + 0.5 + r * 0.24} r={r * 0.09} fill="#fff" />
       </g>
-      <circle cx={x} cy={y} r={r} fill="none" stroke={INK} strokeWidth="2.75" />
+      <circle className="ring" cx={x} cy={y} r={r} fill="none" stroke={INK} />
     </>
   );
 }
 
 function Face({ kind, open }: { kind: number; open: boolean }) {
-  const line = { fill: 'none', stroke: INK, strokeWidth: 4, strokeLinecap: 'round' as const };
+  const line = { className: 'ink', fill: 'none', stroke: INK, strokeLinecap: 'round' as const };
   return (
     <>
       <g className="eyes">
@@ -46,7 +49,7 @@ function Face({ kind, open }: { kind: number; open: boolean }) {
       {kind === 1 && <Eye x={50} y={47} r={15} />}
       {kind === 2 && <path d="M28 50q8 7 16 0M56 50q8 7 16 0" {...line} />}
       {kind === 3 && <><Eye x={36} y={52} r={7} /><Eye x={62} y={47} r={12} /></>}
-      {kind === 4 && <><Eye x={37} y={53} r={8} /><Eye x={63} y={53} r={8} /><path d="M26 39l18 7M74 39l-18 7" {...line} strokeWidth={5} /></>}
+      {kind === 4 && <><Eye x={37} y={53} r={8} /><Eye x={63} y={53} r={8} /><path d="M26 39l18 7M74 39l-18 7" {...line} className="brow" /></>}
       {kind === 5 && <><Eye x={30} y={53} r={7} /><Eye x={50} y={44} r={8} /><Eye x={70} y={53} r={7} /></>}
       </g>
       {open
@@ -63,27 +66,39 @@ function Face({ kind, open }: { kind: number; open: boolean }) {
 
 interface Props { calm?: boolean; look: Look; open?: boolean; className?: string; style?: CSSProperties }
 
-/** `calm` drops the motion and the shading, for crowds of hundreds. */
+/**
+ * `calm` drops the motion and the shading, for crowds of hundreds.
+ * The layers move separately: `pose` is squashed by what happens to the creature, `sway` and `bod` keep it breathing.
+ * Squash only these, never the element itself, or the outline is squashed along with it.
+ */
 export function Creature({ look, open = false, calm = false, className = '', style }: Props) {
   // Every creature runs on its own clock so a crowd never moves in step.
   const [beat] = useState(() => ({ '--late': `${-Math.random() * 6}s`, '--pace': `${2 + Math.random() * 1.4}s` }) as CSSProperties);
   const inside = useId();
   return (
-    <svg className={`creature ${calm ? '' : 'alive'} ${className}`} style={{ ...beat, ...style }} viewBox="0 0 100 100" aria-hidden="true">
-      <g className="bod">
-        <path d={BODIES[look.body].d} fill={COLORS[look.color]} />
-        {!calm && (
-          <>
-            <clipPath id={inside}><path d={BODIES[look.body].d} /></clipPath>
-            <g clipPath={`url(#${inside})`}>
-              <path d="M-5 55C8 92 72 98 105 40V105H-5Z" fill={INK} opacity=".12" />
-              <ellipse rx="2.6" ry="6" fill="#fff" opacity=".75" transform={BODIES[look.body].shine} />
+    <div className={`creature ${calm ? '' : 'alive'} ${className}`} style={{ ...beat, ...style }} aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <g className="pose">
+          <g className="sway">
+            <g className="bod">
+              <path d={BODIES[look.body].d} fill={COLORS[look.color]} />
+              {!calm && (
+                <>
+                  <clipPath id={inside}><path d={BODIES[look.body].d} /></clipPath>
+                  <g clipPath={`url(#${inside})`}>
+                    <path d="M-5 55C8 92 72 98 105 40V105H-5Z" fill={INK} opacity=".12" />
+                    <ellipse cx="26" cy="64" rx="6" ry="3.6" fill={CHEEKS[look.color]} opacity=".6" />
+                    <ellipse cx="74" cy="64" rx="6" ry="3.6" fill={CHEEKS[look.color]} opacity=".6" />
+                    <ellipse rx="2.6" ry="6" fill="#fff" opacity=".75" transform={BODIES[look.body].shine} />
+                  </g>
+                </>
+              )}
+              <path className="line" d={BODIES[look.body].d} fill="none" stroke={INK} strokeLinejoin="round" />
+              <g className="face"><Face kind={look.face} open={open} /></g>
             </g>
-          </>
-        )}
-        <path className="line" d={BODIES[look.body].d} fill="none" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
-        <Face kind={look.face} open={open} />
-      </g>
-    </svg>
+          </g>
+        </g>
+      </svg>
+    </div>
   );
 }

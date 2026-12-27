@@ -36,9 +36,10 @@ interface Props { index: number; loud?: boolean; className?: string; style?: CSS
 
 export function Noisemaker({ index, loud = false, className = '', style }: Props) {
   return (
-    <svg className={`noisemaker ${loud ? 'loud' : ''} ${className}`} style={style} viewBox="0 0 100 100" aria-hidden="true"
-      fill={FILLS[index]} stroke={INK} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-      <g className="toy">{DRAWINGS[index]}</g>
-    </svg>
+    <div className={`noisemaker ${loud ? 'loud' : ''} ${className}`} style={style} aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill={FILLS[index]} stroke={INK} strokeLinejoin="round" strokeLinecap="round">
+        <g className="pose"><g className="toy">{DRAWINGS[index]}</g></g>
+      </svg>
+    </div>
   );
 }

@@ -64,7 +64,16 @@ a { color: inherit; }
 }
 .center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
 .center > p { max-width: 34ch; }
-.creature, .noisemaker { display: block; width: 100%; overflow: visible; }
+/* A container, so the drawing inside can measure itself: 1cqw is one unit of the 100 wide viewBox. */
+.creature, .noisemaker { display: block; width: 100%; container-type: inline-size; }
+:is(.creature, .noisemaker) > svg { display: block; width: 100%; overflow: visible; }
+/* Outlines keep their weight however the body is squashed, stretched or inflated. */
+:is(.creature, .noisemaker) svg * { vector-effect: non-scaling-stroke; }
+.noisemaker svg { stroke-width: 5cqw; }
+.creature .line { stroke-width: 4.5cqw; }
+.creature .ink { stroke-width: 4cqw; }
+.creature .brow { stroke-width: 5cqw; }
+.creature .ring { stroke-width: 2.75cqw; }
 .center > .creature { width: min(46vw, 26dvh); }
 
 /* ---- controls ---- */
@@ -104,7 +113,7 @@ textarea { resize: vertical; display: block; }
 .lede { max-width: 32ch; margin: .75rem 0 1.5rem; font-size: 1.375rem; }
 .cta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 .aside { margin-top: 1.25rem; }
-.mascot { width: min(100%, 24rem); padding: 0; border: 0; background: none; color: inherit; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transform-origin: 50% 90%; }
+.mascot { width: min(100%, 24rem); padding: 0; border: 0; background: none; color: inherit; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .try { text-align: center; }
 .step { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 6vw, 5rem); align-items: center; }
 :is(.step, .finale) h2 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); }
@@ -137,7 +146,8 @@ textarea { resize: vertical; display: block; }
 .lanes b { margin-left: .6rem; font: 400 1.5rem/1 var(--display); }
 .finale { text-align: center; }
 .fans { display: flex; justify-content: center; margin-top: 3rem; }
-.fans li { width: min(12%, 7rem); animation: hop .7s ease-in-out calc(var(--i) * -.23s) infinite; }
+.fans li { width: min(12%, 7rem); animation: hop .7s calc(var(--i) * -.23s) infinite; }
+.fans .pose { animation: hop-squash .7s ease-in-out calc(var(--i) * -.23s) infinite; }
 .source { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .9rem 1.25rem; margin-top: 3rem; }
 .source svg { width: 1.5rem; margin-right: .55rem; fill: currentColor; }
 .finale .cta { justify-content: center; margin-top: 1.5rem; }
@@ -235,7 +245,7 @@ textarea { resize: vertical; display: block; }
 .plate strong { --fill: var(--milk); min-width: 0; padding: .1em .1em .15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--name)/1.2 var(--display); letter-spacing: .015em; }
 .rider { position: relative; z-index: 1; flex: none; width: calc(var(--h) * 1.12); margin-left: calc(var(--h) * .06); }
 .rider.climbed > .creature { animation: dance .55s ease-in-out .7s 5; }
-.rider.slipped > .creature { transform: scale(1.12, .66); transform-origin: 50% 100%; transition: transform .4s; }
+.rider.climbed .pose { animation: dance-squash .55s ease-in-out .7s 5; }
 .crown { position: absolute; left: 24%; top: -14%; width: 52%; overflow: visible; fill: var(--lemon); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; animation: crowned .7s var(--boing) 1.5s backwards; }
 .tally { display: flex; align-items: center; gap: .6rem; margin-left: .75rem; white-space: nowrap; }
 .tally .score { font: 400 var(--name)/1 var(--display); }
@@ -287,7 +297,7 @@ textarea { resize: vertical; display: block; }
 .pad.long .answer { flex-direction: row; justify-content: flex-start; gap: .75rem; padding: .25rem .9rem; border-radius: 1.4rem; }
 .pad.long .answer .text { flex: 1; font-size: 1.125rem; text-align: left; }
 .padquestion.long { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; flex: none; font-size: 1.125rem; }
-.pad .noisemaker { width: min(29vw, 17dvh); transform-origin: 50% 85%; }
+.pad .noisemaker { width: min(29vw, 17dvh); }
 .pad.long .noisemaker { width: 2.75rem; }
 .pad .held { z-index: 2; background: var(--milk); }
 .pad .power2 { animation: tremble .1s linear infinite; }
@@ -302,12 +312,27 @@ textarea { resize: vertical; display: block; }
 .curtain i { position: absolute; inset: 0; background: var(--goo); animation: lift .6s .05s cubic-bezier(.6, 0, .8, .4) both; }
 .curtain i::after { content: ''; position: absolute; top: calc(100% - 1px); inset-inline: 0; height: 90px; background: inherit; -webkit-mask: var(--m) repeat-x; mask: var(--m) repeat-x; }
 
-.alive .bod, .alive .eyes, .alive .pupil, .alive .mouth { transform-box: fill-box; }
-.alive .bod { transform-origin: 50% 100%; animation: squish var(--pace) ease-in-out var(--late) infinite; }
-.alive .eyes { transform-origin: 50% 50%; animation: blink calc(var(--pace) * 1.9) var(--late) infinite; }
+/* Creatures. Squash and stretch go on the layers inside the drawing: on the element itself they would bend the outline too. */
+.pose { transform-origin: 50% 94%; scale: var(--puffx, var(--puff, 1)) var(--puffy, var(--puff, 1)); transition: scale .45s var(--boing); }
+.noisemaker .pose { transform-origin: 50% 85%; }
+.sway, .bod { transform-origin: 50% 94%; }
+.eyes, .pupil, .mouth { transform-box: fill-box; transform-origin: 50% 50%; }
+.eyes { transition: scale .3s var(--boing); }
+.alive .bod { animation: breathe var(--pace) ease-in-out var(--late) infinite; }
+.alive .sway { animation: sway calc(var(--pace) * 2.3) ease-in-out var(--late) infinite; }
+/* The face trails the body by a moment, so the goo looks soft. */
+.alive .face { animation: bob var(--pace) ease-in-out calc(var(--late) + var(--pace) * .14) infinite; }
+.alive .eyes { animation: blink calc(var(--pace) * 1.9) var(--late) infinite; }
 .alive .pupil { animation: glance calc(var(--pace) * 2.7) var(--late) infinite; }
-.alive .mouth { transform-origin: 50% 50%; animation: gab .5s ease-in-out infinite; }
+.alive .mouth { animation: gab .7s ease-in-out infinite; }
 .mascot .pupil { transition: transform .12s ease-out; animation: none; transform: translate(var(--lookx, 0), var(--looky, 0)); }
+/* Held: a quick dip, then it swells with every frame, eyes bulging. Let go early and it springs back. */
+:is(.mascot[class*='power'], .pad .held) .pose { transition: none; animation: press .4s ease-out; }
+.mascot.power1 .eyes { scale: 1.1; }
+.mascot.power2 .eyes { scale: 1.22; }
+:is(.fidget, .crowd button):active .pose { scale: 1.1 .86; transition-duration: .12s; }
+:is(.deflated, .slipped) .pose { scale: 1.14 .64; }
+:is(.deflated, .slipped) .pupil { animation: none; transform: translateY(1.6px); }
 
 .noisemaker .toy { transform-box: fill-box; transform-origin: 50% 60%; }
 .loud .toy { animation: ring .45s ease-in-out infinite; }
@@ -328,7 +353,7 @@ textarea { resize: vertical; display: block; }
 .join { animation: squash-in .6s var(--boing) .45s backwards; }
 .problem { animation: shake .4s linear; }
 .mascot, .fidget { position: relative; }
-.mascot .line { stroke-width: 3.75; }
+.mascot .line { stroke-width: 3.75cqw; }
 /* Keyboard focus hugs the creature's outline instead of drawing a box around it */
 :is(.mascot, .fidget):focus-visible { outline: none; }
 :is(.mascot, .fidget):focus-visible .creature { filter: drop-shadow(4px 0 var(--milk)) drop-shadow(-4px 0 var(--milk)) drop-shadow(0 4px var(--milk)) drop-shadow(0 -4px var(--milk)); }
@@ -343,7 +368,9 @@ textarea { resize: vertical; display: block; }
 .fact { animation: letter-in .6s var(--boing) .9s backwards; }
 .gauge svg { animation: wobble 1.6s ease-in-out infinite; transform-origin: 50% 50%; }
 .p0 .creature { animation: dance .6s ease-in-out infinite; }
+.p0 .pose { animation: dance-squash .6s ease-in-out infinite; }
 .p1 .creature, .p2 .creature { animation: dance 1.3s ease-in-out infinite; }
+:is(.p1, .p2) .pose { animation: dance-squash 1.3s ease-in-out infinite; }
 
 .fidget { width: min(46vw, 26dvh); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .fidget.size1 { width: min(56vw, 32dvh); }
@@ -369,14 +396,18 @@ textarea { resize: vertical; display: block; }
 @keyframes drip { 0%, 70% { transform: scaleY(.3); opacity: 0; } 74% { transform: translateY(20px) scaleY(1.2); opacity: 1; } 92%, 100% { transform: translateY(105dvh) scaleY(1.4); opacity: 1; } }
 @keyframes ooze { 50% { transform: scaleY(1.14); } }
 @keyframes lift { from { transform: none; } to { transform: translateY(calc(-100% - 95px)); } }
-@keyframes squish { 50% { transform: scale(1.05, .94); } }
-@keyframes blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
+@keyframes breathe { 0%, 100% { transform: scale(.985, 1.02); } 50% { transform: scale(1.04, .95); } }
+@keyframes sway { 0%, 100% { transform: skewX(-2.2deg); } 50% { transform: skewX(2.2deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(-.8px); } 50% { transform: translateY(1.2px); } }
+@keyframes blink { 0%, 27%, 33%, 83%, 89%, 95%, 100% { transform: none; } 30%, 86%, 92% { transform: scaleY(.06); } }
+@keyframes press { 35% { transform: scale(1.12, .84); } }
 @keyframes glance { 0%, 38% { transform: none; } 42%, 60% { transform: translate(2.5px, .5px); } 64%, 82% { transform: translate(-2.5px, 0); } 86% { transform: none; } }
-@keyframes gab { 50% { transform: scale(.88, 1.12); } }
+@keyframes gab { 30% { transform: scale(.86, 1.14); } 65% { transform: scale(1.1, .8); } }
 @keyframes letter-in { from { transform: translateY(.7em) scale(.3); opacity: 0; } }
 @keyframes slam { from { transform: scale(3.5) rotate(-25deg); opacity: 0; } }
 @keyframes wave { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-.07em) rotate(-3deg); } 75% { transform: translateY(.05em) rotate(2.5deg); } }
-@keyframes hop { 0%, 100% { transform: scale(1.08, .9); } 50% { transform: translateY(-2rem) rotate(6deg); } }
+@keyframes hop { 0%, 100% { transform: none; animation-timing-function: ease-out; } 50% { transform: translateY(-2rem) rotate(6deg); animation-timing-function: ease-in; } }
+@keyframes hop-squash { 0%, 100% { transform: scale(1.14, .84); } 14%, 86% { transform: scale(.93, 1.09); } 50% { transform: none; } }
 @keyframes turn { to { transform: rotate(1turn); } }
 @keyframes slide { to { transform: translate(var(--step)); } }
 @keyframes bars { from { transform: skewX(-20deg); } to { transform: skewX(-20deg) translateX(12rem); } }
@@ -389,16 +420,17 @@ textarea { resize: vertical; display: block; }
 @keyframes roll-in { from { translate: -110vw 0; } }
 @keyframes hooray { 30% { transform: scale(1.06) rotate(-1.5deg); } 60% { transform: scale(1.03) rotate(1.5deg); } }
 @keyframes deflate { from { transform: scale(1.03); background: var(--tint); } 40% { transform: scale(.96, .88) rotate(.6deg); } }
-@keyframes dance { 25% { transform: translateY(-9%) rotate(-7deg); } 50% { transform: scale(1.08, .92); } 75% { transform: translateY(-9%) rotate(7deg); } }
+@keyframes dance { 25% { transform: translateY(-9%) rotate(-7deg); } 75% { transform: translateY(-9%) rotate(7deg); } }
+@keyframes dance-squash { 25%, 75% { transform: scale(.95, 1.07); } 50% { transform: scale(1.1, .9); } }
 @keyframes wobble { 33% { transform: scale(1.04, .97) rotate(4deg); } 66% { transform: scale(.97, 1.04) rotate(-4deg); } }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @keyframes quake { 20% { transform: translate(-9px, 6px); } 40% { transform: translate(8px, -7px); } 60% { transform: translate(-6px, -4px); } 80% { transform: translate(5px, 4px); } }
 @keyframes fling { from { transform: rotate(var(--turn)) translateX(0) scale(.4); opacity: 1; } 70% { opacity: 1; } to { transform: rotate(var(--turn)) translateX(calc(var(--reach) * var(--far))) scale(.5); opacity: 0; } }
-.recoil { animation: recoil .6s var(--boing); transform-origin: 50% 90%; }
-.deflated { transform: scale(1.15, .6); transform-origin: 50% 100%; transition: transform .5s; }
+.recoil .pose { animation: recoil .85s ease-in-out; }
 .splatter { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 .splatter i { position: absolute; top: -3rem; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50% 50% 46% 54% / 60% 58% 42% 40%; animation: rain 3s ease-in forwards; }
-@keyframes recoil { 0% { transform: scale(1.45, .6); } 45% { transform: scale(.8, 1.25); } }
+/* Flattened, then a damped wobble with one small hop. */
+@keyframes recoil { 0% { transform: scale(1.4, .6); animation-timing-function: ease-out; } 20% { transform: translateY(-5px) scale(.8, 1.26); } 40% { transform: scale(1.13, .89); } 58% { transform: scale(.95, 1.06); } 76% { transform: scale(1.03, .98); } }
 @keyframes plop { from { transform: translateY(-4rem) scale(.4, 1.5); opacity: 0; } }
 @keyframes rise { from { transform: translateY(110%); opacity: 0; } }
 @keyframes grow { from { width: 0; } }

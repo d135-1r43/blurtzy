@@ -185,7 +185,7 @@ function Pad({ state, answer, footer }: { state: RoomState; answer: (choice: num
           return (
             <button key={i} type="button" className={`answer a${i} ${mine ? `held power${power}` : held ? 'shy' : ''}`}
               style={{ '--i': i } as CSSProperties} {...bind(i)}>
-              <Noisemaker index={i} style={{ transform: `scale(${mine ? 1 + held.ms / 2600 : 1})` }} />
+              <Noisemaker index={i} style={{ '--puff': mine ? 1 + held.ms / 2600 : 1 } as CSSProperties} />
               <span className="text">{text}</span>
             </button>
           );
