@@ -174,11 +174,12 @@ function Pad({ state, answer, footer }: { state: RoomState; answer: (choice: num
   const { held, bind } = useHold(answer, state.endsAt);
   const power = held ? powerAt(held.ms) : 0;
   const answers = state.question!.answers!;
+  const wordy = answers.some((a) => a.length > 36);
   return (
     <Stage mood="lagoon" className="phone padstage">
       <div className="fuse" aria-hidden="true"><i style={{ transform: `scaleX(${remaining / state.totalMs})` }} /></div>
-      <p className="padquestion">{state.question!.text}</p>
-      <div className={`pad n${answers.length}`}>
+      <p className={`padquestion ${wordy ? 'long' : ''}`}>{state.question!.text}</p>
+      <div className={`pad n${answers.length} ${wordy ? 'long' : ''}`}>
         {answers.map((text, i) => {
           const mine = held?.target === i;
           return (

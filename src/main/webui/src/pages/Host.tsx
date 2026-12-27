@@ -12,6 +12,9 @@ const MUSIC: Record<RoomState['phase'], Theme> = {
   LOBBY: 'lobby', GET_READY: 'question', ANSWERING: 'question', REVEAL: 'scores', SCOREBOARD: 'scores', PODIUM: 'podium',
 };
 
+/** Texts past `limit` characters drop one step in size so that the longest ones still fit. */
+const long = (text: string, limit: number) => (text.length > limit ? 'long' : '');
+
 export default function Host() {
   const code = useParams().code!.toUpperCase();
   const room = useMemo(() => {
@@ -80,7 +83,7 @@ export default function Host() {
       return (
         <Stage mood="lagoon" scene={state.phase + state.index} className="host ready">
           <p className="progress">Question {state.index + 1} of {state.total}</p>
-          <h1 className="question"><Words text={state.question!.text} /></h1>
+          <h1 className={`question ${long(state.question!.text, 70)}`}><Words text={state.question!.text} /></h1>
           {state.doublePoints && <p className="stake double">Final question. Everything counts double, losses too.</p>}
           <Creature className="breathing" look={{ body: 4, color: 0, face: 1 }} />
           {bar(next('Open answers'))}
@@ -89,7 +92,7 @@ export default function Host() {
     case 'ANSWERING':
       return (
         <Stage mood="lagoon" className="host">
-          <h1 className="question">{state.question!.text}</h1>
+          <h1 className={`question ${long(state.question!.text, 60)}`}>{state.question!.text}</h1>
           <div className="pressure">
             <Gauge fraction={remaining / state.totalMs} second={second} />
             <p><strong><Bump value={state.answered ?? 0} /></strong> of {count} blurted</p>
@@ -101,7 +104,7 @@ export default function Host() {
     case 'REVEAL':
       return (
         <Stage mood="lagoon" className="host">
-          <h1 className="question">{state.question!.text}</h1>
+          <h1 className={`question ${long(state.question!.text, 60)}`}>{state.question!.text}</h1>
           <p className="fact">{state.question!.fact}</p>
           <Answers state={state} />
           {bar(next(last ? 'Crown the champion' : 'Show scores'))}
@@ -118,7 +121,7 @@ export default function Host() {
       return (
         <Stage mood="berry" scene={state.phase + state.index} className="host">
           <Splatter amount={70} />
-          <h1>{state.title}</h1>
+          <h1 className={long(state.title, 28)}>{state.title}</h1>
           <Podium players={state.players!} />
           {bar(<Link className="btn big" to="/quizzes">Play another</Link>)}
         </Stage>
@@ -155,7 +158,7 @@ function Lobby({ state, joinBase, kick, footer }: { state: RoomState; joinBase: 
           <Letters className="shout" text={state.code} />
         </div>
       </section>
-      <ul className="crowd" aria-label="Players">
+      <ul className={`crowd ${state.players!.length > 24 ? 'packed' : ''}`} aria-label="Players">
         {state.players!.length === 0 && <li className="empty">The goo is warm. Nobody has jumped in yet.</li>}
         {[...state.players!].sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
           <li key={p.id} className={p.connected ? '' : 'away'}>
@@ -187,7 +190,7 @@ function Answers({ state }: { state: RoomState }) {
   const { answers = [], correct } = state.question!;
   const most = Math.max(1, ...(state.counts ?? []));
   return (
-    <ol className={`answers n${answers.length}`}>
+    <ol className={`answers n${answers.length} ${long(answers.reduce((a, b) => (b.length > a.length ? b : a)), 36)}`}>
       {answers.map((text, i) => {
         const verdict = correct ? (correct.includes(i) ? 'yes' : 'no') : '';
         return (
@@ -230,9 +233,10 @@ function Race({ players, first }: { players: Player[]; first: boolean }) {
   }, []);
   const old = [...top].sort((a, b) => a.previousRank - b.previousRank);
   const best = Math.max(1, ...top.map((p) => Math.max(p.score, p.score - p.gain)));
+  const title = gushed ? headline(players, first) : 'Scores';
   return (
     <>
-      <h1 className="headline" key={String(gushed)} aria-live="polite"><Words text={gushed ? headline(players, first) : 'Scores'} /></h1>
+      <h1 className={`headline ${long(title, 28)}`} key={String(gushed)} aria-live="polite"><Words text={title} /></h1>
       <ol className={`race ${gushed ? 'gushed' : ''}`} style={{ '--rows': Math.max(4, top.length) } as React.CSSProperties}>
         {top.map((p, i) => {
           const before = p.score - p.gain;
