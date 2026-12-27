@@ -7,6 +7,8 @@ import { Noisemaker } from '../ui/Noisemaker';
 import { Band, Burst, Letters, Splatter, Stage, Words } from '../ui/bits';
 import { powerAt, STAKES, useHold } from '../ui/useHold';
 
+const SOURCE = 'https://github.com/d135-1r43/blurtzy';
+
 const LANES = [
   { name: 'Mia', score: '3,185', run: '66%', look: { body: 0, color: 3, face: 0 } },
   { name: 'Tom', score: '2,903', run: '58%', look: { body: 5, color: 6, face: 4 } },
@@ -45,6 +47,7 @@ export default function Home() {
   return (
     <Stage mood="pink" className="landing" bare>
       <nav className="sitenav">
+        <a className="btn small" href={SOURCE}>GitHub</a>
         <Link className="btn small" to="/join">Join a game</Link>
         {!signedIn && <a className="btn small" href={LOGIN}>Log in</a>}
       </nav>
@@ -132,6 +135,7 @@ export default function Home() {
           <h2><Words text="Your turn to ask the questions" /></h2>
           <div className="cta">{start}</div>
           <ul className="fans" aria-hidden="true">{FANS.map((look, i) => <li key={i} style={{ '--i': i } as CSSProperties}><Creature look={look} open={i % 2 === 0} /></li>)}</ul>
+          <p className="source">Blurtzy is open source. <a href={SOURCE}>Get the code on GitHub</a> and run it yourself.</p>
         </div>
       </Band>
     </Stage>

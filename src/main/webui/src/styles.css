@@ -138,6 +138,7 @@ textarea { resize: vertical; display: block; }
 .finale { text-align: center; }
 .fans { display: flex; justify-content: center; margin-top: 3rem; }
 .fans li { width: min(12%, 7rem); animation: hop .7s ease-in-out calc(var(--i) * -.23s) infinite; }
+.source { margin-top: 2.5rem; }
 .finale .cta { justify-content: center; margin-top: 1.5rem; }
 
 /* ---- join page ---- */
@@ -387,6 +388,8 @@ textarea { resize: vertical; display: block; }
 }
 
 @media (max-width: 640px) {
+  .sitenav { gap: .35rem; }
+  .sitenav .btn { padding-inline: .6rem; font-size: .9375rem; white-space: nowrap; }
   .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .mascot { width: 11rem; }
   .lede { font-size: 1.125rem; margin-inline: auto; }
