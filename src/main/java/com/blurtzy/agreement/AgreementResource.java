@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.jboss.resteasy.reactive.ResponseStatus;
 
 import io.quarkus.security.Authenticated;
+import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -26,7 +28,7 @@ import jakarta.ws.rs.core.Response.Status;
 public class AgreementResource {
 
     /** The only text that can be agreed to right now. agreement.ts has the same constant, and the text. */
-    static final String VERSION = "1.1";
+    static final String VERSION = "1.2";
 
     /** {@code authorised} confirms that this person may sign for the school. */
     public record Signature(
@@ -45,6 +47,10 @@ public class AgreementResource {
             return new Signed(a.id, a.version, a.party, a.address, a.name, a.position, a.email, a.signedAt);
         }
     }
+
+    /** See {@link AgreementNotice}. */
+    @Inject
+    Event<Signed> concluded;
 
     /** The latest one, or 204 without any. */
     @GET
@@ -71,6 +77,8 @@ public class AgreementResource {
         a.email = s.email().strip();
         a.signedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         a.persist();
-        return Signed.of(a);
+        Signed signed = Signed.of(a);
+        concluded.fire(signed);
+        return signed;
     }
 }

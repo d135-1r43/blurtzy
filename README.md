@@ -97,7 +97,8 @@ refuses, nothing is deleted.
 Keep the privacy policy in step with what the app stores.
 
 `/avv` is the data processing agreement (Art. 28 GDPR) for schools. Everyone can read it, and an account can conclude it for its
-school; `agreement` in Postgres keeps who did and which version. `avv-clauses.json` holds the official clauses of Decision (EU)
+school; `agreement` in Postgres keeps who did and which version, and `OPERATOR_MAIL` gets a
+[mail](https://quarkus.io/guides/mailer-reference) about it. `avv-clauses.json` holds the official clauses of Decision (EU)
 2021/915, which must stay as they are. The annexes in `agreement.ts` describe this installation. Once a version is
 released, don't change it, but add a new one.
 
@@ -146,6 +147,7 @@ That starts Caddy (automatic HTTPS), the app, Keycloak and Postgres. Only Caddy 
 - **Mail:** without it, anyone can register with an address that isn't theirs, and nobody can reset a password. For a
   public site set `MAIL_ENABLED=true` and the `SMTP_*` values before the first start.
   People then enter only a username and address, and choose a password after opening the link in the mail.
+- **Agreements:** set `OPERATOR_MAIL` to hear about new data processing agreements. It uses the same `SMTP_*` values.
 - **Admin console:** only reachable from the server itself. Open a tunnel with
   `ssh -L 8180:localhost:8180 your-server`, then go to <http://localhost:8180/auth/admin>, user `admin`.
 - **Later changes:** `PUBLIC_URL`, `OIDC_CLIENT_SECRET` and the mail settings are copied into Keycloak when it first

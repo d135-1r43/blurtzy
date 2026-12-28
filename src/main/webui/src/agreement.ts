@@ -8,7 +8,7 @@ import clauses from './avv-clauses.json';
  * People have agreed to this text, so do not change it after a release: raise VERSION here and in AgreementResource.java,
  * and keep the old text for those who agreed to it.
  */
-export const VERSION = '1.1';
+export const VERSION = '1.2';
 export const SOURCE = 'https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj?locale=de';
 
 export interface Clause { kind: 'section' | 'clause' | 'part' | 'text'; text: string; label?: string }
@@ -73,8 +73,9 @@ export const annexes = (a?: Agreement): Annex[] => [
   {
     title: 'Anhang IV – Liste der Unterauftragsverarbeiter',
     parts: [
-      { title: 'Hetzner Online GmbH', text: 'Industriestr. 25, 91710 Gunzenhausen, Deutschland\nGegenstand und Art: Betrieb des Servers mit Anwendung und Datenbank in einem Rechenzentrum in Deutschland, Versand von E-Mails zur Bestätigung des Kontos und zum Zurücksetzen des Passworts\nDauer: solange dieser Vertrag besteht' },
+      { title: 'Hetzner Online GmbH', text: 'Industriestr. 25, 91710 Gunzenhausen, Deutschland\nGegenstand und Art: Betrieb des Servers mit Anwendung und Datenbank in einem Rechenzentrum in Deutschland\nDauer: solange dieser Vertrag besteht' },
       { title: 'DigitalOcean, LLC', text: '105 Edgeview Drive, Suite 425, Broomfield, CO 80021, USA\nGegenstand und Art: Speicherung der täglichen Sicherungen der Datenbank im Objektspeicher am Standort Frankfurt am Main (FRA1)\nDauer: jeweils die letzten sieben täglichen Sicherungen\nÜbermittlung in ein Drittland: Speicherort ist Deutschland, ein Zugriff aus den USA ist aber nicht ausgeschlossen. Der Verantwortliche weist diese Verarbeitung an. Grundlage ist nach Angaben des Anbieters seine Zertifizierung nach dem EU-US-Datenschutzrahmen (Art. 45 DSGVO), ersatzweise die Standardvertragsklauseln nach dem Durchführungsbeschluss (EU) 2021/914 (Art. 46 DSGVO).' },
+      { title: 'Plus Five Five, Inc. (Resend)', text: '2261 Market Street #5039, San Francisco, CA 94114, USA\nGegenstand und Art: Versand von E-Mails an Kontoinhaber zur Bestätigung des Kontos und zum Zurücksetzen des Passworts. Verarbeitet werden E-Mail-Adresse, Inhalt der E-Mail und Versanddaten, keine Daten von Mitspielenden.\nDauer: 30 Tage nach dem Versand\nÜbermittlung in ein Drittland: Die Daten werden in den USA gespeichert. Der Verantwortliche weist diese Verarbeitung an. Grundlage sind nach Angaben des Anbieters seine Teilnahme am EU-US-Datenschutzrahmen (Art. 45 DSGVO) und die Standardvertragsklauseln nach dem Durchführungsbeschluss (EU) 2021/914 (Art. 46 DSGVO).\nWeitere Dienstleister des Anbieters: https://resend.com/legal/subprocessors' },
     ],
   },
 ];

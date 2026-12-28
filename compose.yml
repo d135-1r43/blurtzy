@@ -30,6 +30,14 @@ services:
       QUARKUS_OIDC_CREDENTIALS_SECRET: ${OIDC_CLIENT_SECRET:?Set OIDC_CLIENT_SECRET in .env}
       QUARKUS_OIDC_CONNECTION_DELAY: 60S
       QUARKUS_KEYCLOAK_ADMIN_CLIENT_SERVER_URL: http://keycloak:8080/auth
+      # Mail about new data processing agreements, through the same server as Keycloak's
+      BLURTZY_OPERATOR_MAIL: ${OPERATOR_MAIL:-}
+      BLURTZY_SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      QUARKUS_MAILER_HOST: ${SMTP_HOST:-localhost}
+      QUARKUS_MAILER_PORT: ${SMTP_PORT:-587}
+      QUARKUS_MAILER_FROM: ${SMTP_FROM:-blurtzy@localhost}
+      QUARKUS_MAILER_USERNAME: ${SMTP_USER:-}
+      QUARKUS_MAILER_PASSWORD: ${SMTP_PASSWORD:-}
       # Only Caddy can reach the app, so its forwarding headers can be trusted
       QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING: "true"
       QUARKUS_HTTP_PROXY_ALLOW_X_FORWARDED: "true"

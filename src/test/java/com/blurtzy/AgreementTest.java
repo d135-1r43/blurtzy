@@ -3,16 +3,21 @@ package com.blurtzy;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import io.quarkus.mailer.Mail;
+import io.quarkus.mailer.MockMailbox;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
@@ -24,18 +29,22 @@ class AgreementTest {
     @Inject
     FakeAccounts accounts;
 
+    @Inject
+    MockMailbox mailbox;
+
     private static RequestSpecification as(String user) {
         return given().auth().preemptive().basic(user, user).contentType(ContentType.JSON);
     }
 
     private static Map<String, Object> signature() {
-        return new HashMap<>(Map.of("version", "1.1", "party", " Test School ", "address", "Street 1\n12345 Town", "name", "Kim",
+        return new HashMap<>(Map.of("version", "1.2", "party", " Test School ", "address", "Street 1\n12345 Town", "name", "Kim",
                 "position", "Head", "email", "kim@example.test", "authorised", true));
     }
 
     @BeforeEach
     void nobodyHasOne() {
         accounts.reset(false);
+        mailbox.clear();
         as("alice").delete("/api/me").then().statusCode(204);
         as("bob").delete("/api/me").then().statusCode(204);
     }
@@ -66,6 +75,20 @@ class AgreementTest {
     }
 
     @Test
+    void theOperatorHearsAboutItOnceAndWithoutPersonalData() throws Exception {
+        String id = as("alice").body(signature()).post("/api/agreement").then().statusCode(201).extract().path("id");
+        as("alice").body(signature()).post("/api/agreement").then().statusCode(409);
+        for (int i = 0; i < 50 && mailbox.getTotalMessagesSent() == 0; i++) {
+            Thread.sleep(100);
+        }
+        List<Mail> mails = mailbox.getMailsSentTo("operator@example.test");
+        assertEquals(1, mails.size());
+        String text = mails.get(0).getText();
+        assertTrue(text.contains("Test School") && text.contains(id), text);
+        assertFalse(text.contains("Kim") || text.contains("kim@example.test"), text);
+    }
+
+    @Test
     void goesWithTheAccount() {
         as("alice").body(signature()).post("/api/agreement").then().statusCode(201);
         as("alice").delete("/api/me").then().statusCode(204);
@@ -74,6 +97,6 @@ class AgreementTest {
 
     @Test
     void theFrontendShowsTheSameVersion() throws Exception {
-        assertTrue(Files.readString(Path.of("src/main/webui/src/agreement.ts")).contains("export const VERSION = '1.1';"));
+        assertTrue(Files.readString(Path.of("src/main/webui/src/agreement.ts")).contains("export const VERSION = '1.2';"));
     }
 }
