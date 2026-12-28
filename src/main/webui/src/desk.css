@@ -24,7 +24,7 @@
 .mainnav a:hover { color: var(--ink); }
 .mainnav a[aria-current=page] { border-bottom-color: var(--ink); color: var(--ink); }
 .account { display: flex; align-items: center; gap: .9rem; min-width: 0; margin-left: auto; color: var(--soft); }
-.desk .language { min-height: 2.25rem; padding: .3rem .5rem; border: 1px solid #a59dae; border-radius: .375rem; background: #fff; font: 700 .9375rem/1.2 var(--body); }
+.desk select.language { min-height: 2.25rem; padding: .3rem 2rem .3rem .8rem; border: 1px solid #a59dae; border-radius: .375rem; box-shadow: none; background: #fff var(--chevron) no-repeat right .75rem center / .7rem; font: 700 .9375rem/1.2 var(--body); }
 .account span { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account a { flex: none; padding: .35rem .8rem; border: 1px solid #a59dae; border-radius: .375rem; color: var(--ink); font: 700 .9375rem/1.4 var(--body); text-decoration: none; }
 .account a:hover { background: #f0edf3; }

@@ -1,4 +1,5 @@
 :root {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M3 3.5l7 7 7-7' fill='none' stroke='%232a1140' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='90'%3E%3Cpath d='M0 0H420V26C402 26 402 52 384 52S368 30 350 30 336 84 316 84 298 34 280 34 264 46 248 46 232 26 212 26 198 68 178 68 160 28 142 28 128 40 112 40 98 24 80 24 64 76 44 76 24 26 0 26Z'/%3E%3C/svg%3E");
   --ink: #2a1140;
   --milk: #fff9fd;
@@ -25,7 +26,10 @@ h2 { font-size: 1.75rem; }
 a { color: inherit; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 
-select.language { flex: none; width: auto; min-height: 2.75rem; padding: .3rem .8rem; border: 3px solid var(--ink); border-radius: 3rem; background: var(--milk); color: var(--ink); font: 800 1rem/1.2 var(--body); cursor: pointer; }
+select.language {
+  flex: none; width: auto; min-height: 2.75rem; padding: .3rem 2.6rem .3rem 1.1rem; border: 3px solid var(--ink); border-radius: 3rem; box-shadow: 0 4px 0 var(--ink);
+  appearance: none; background: var(--milk) var(--chevron) no-repeat right 1rem center / .95rem; color: var(--ink); font: 800 1rem/1.2 var(--body); cursor: pointer;
+}
 
 /* ---- stage ---- */
 :is(.stage :is(h1, h2), .logo, .letters, .stakes strong, .block b, .plate strong, .tally .score, .votes strong, .gauge > .bump, .pressure strong, .gain, .stage .join label) {
