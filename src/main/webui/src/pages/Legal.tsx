@@ -3,13 +3,7 @@ import { playMusic } from '../audio';
 import { useLanguage } from '../i18n';
 import { LEGAL } from '../legal';
 import { Desk, MainBar } from '../ui/Desk';
-
-/** Makes the web and mail addresses in a text clickable. */
-function Linked({ text }: { text: string }) {
-  return text.split(/(https:\/\/[^\s]+|[\w.]+@[\w-]+\.\w+)/).map((part, i) => (
-    i % 2 ? <a key={i} href={part.startsWith('https:') ? part : `mailto:${part}`}>{part.replace('https://', '')}</a> : <Fragment key={i}>{part}</Fragment>
-  ));
-}
+import { Linked } from '../ui/Linked';
 
 export default function Legal({ page }: { page: keyof typeof LEGAL }) {
   const { lang } = useLanguage();

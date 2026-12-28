@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, ApiError, loginUrl, LOGOUT } from '../api';
+import { Link } from 'react-router-dom';
+import { api, ApiError, loginUrl, LOGOUT, type Agreement } from '../api';
 import { playMusic } from '../audio';
 import { useLanguage } from '../i18n';
+import { SHOW_LEGAL } from '../legal';
 import { Desk, MainBar } from '../ui/Desk';
 
 export default function Account() {
-  const { t: { account: t } } = useLanguage();
+  const { t: { account: t, agreement }, when } = useLanguage();
+  const [signed, setSigned] = useState<Agreement | null>();
   const [username, setUsername] = useState('');
   const [typed, setTyped] = useState('');
   const [problem, setProblem] = useState('');
@@ -18,6 +21,7 @@ export default function Account() {
   }
   useEffect(() => {
     playMusic(null);
+    if (SHOW_LEGAL) api.agreement().then((a) => setSigned(a ?? null), () => {});
     api.me().then((me) => setUsername(me.username), (e) => failed(t.failed.load, e));
   }, []);
 
@@ -42,6 +46,13 @@ export default function Account() {
         {username && (
           <>
             <p>{t.signedInAs} <strong>{username}</strong></p>
+            {signed !== undefined && (
+              <>
+                <h2>{agreement.title}</h2>
+                <p>{signed ? agreement.done(signed.party, when(signed.signedAt)) : agreement.missing}</p>
+                <p><Link className="button" to="/avv">{signed ? agreement.open : agreement.readAndConclude}</Link></p>
+              </>
+            )}
             <h2>{t.remove}</h2>
             <p>{t.removeText}</p>
             <p><button type="button" className="danger" disabled={busy} onClick={() => { setTyped(''); dialog.current?.showModal(); }}>{t.remove}</button></p>

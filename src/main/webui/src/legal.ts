@@ -71,13 +71,14 @@ export const LEGAL: Record<'imprint' | 'privacy', Record<Lang, LegalText>> = {
           text: [
             'Verarbeitet werden der Name, den du eintippst, dein Wesen, deine Antworten, wie lange du gebraucht hast, wie viel du riskiert hast, und deine Punkte. Name, Wesen und Punkte sehen alle im Raum auf dem großen Bildschirm. Nimm am besten einen Fantasienamen, vor allem, wenn du noch nicht volljährig bist.',
             'Nach dem Spiel sieht der Gastgeber eine Auswertung mit Namen, Antworten, Antwortzeiten und Punkten. Sie wird spätestens 12 Monate nach dem Spiel automatisch gelöscht, oder früher, wenn der Gastgeber sie oder sein Konto löscht. Der laufende Raum selbst liegt nur im Arbeitsspeicher und verschwindet, wenn er etwa zwei Stunden nicht benutzt wurde.',
-            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse ist, das Spiel durchzuführen und auszuwerten. Setzt eine Schule oder ein anderer Veranstalter Blurtzy ein, ist diese Stelle selbst dafür verantwortlich, dass sie die Daten ihrer Mitspielenden verarbeiten darf.',
+            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse ist, das Spiel durchzuführen und auszuwerten. Setzt eine Schule oder eine andere Einrichtung Blurtzy mit einem Vertrag zur Auftragsverarbeitung ein, ist sie der Verantwortliche und ich verarbeite die Daten nur in ihrem Auftrag. Rechtsgrundlage und Ansprechpartner nennt dir dann die Einrichtung. Den Vertrag findest du unter https://blurtzy.com/avv',
           ],
         },
         {
           title: 'Wenn du ein Konto hast',
           text: [
             'Gespeichert werden Benutzername, E-Mail-Adresse, dein Passwort als Hash, deine Quizze und die Auswertungen deiner Spiele. Die E-Mail-Adresse dient dazu, dein Konto zu bestätigen und dein Passwort zurückzusetzen. Werbung bekommst du nicht.',
+            'Schließt du für deine Schule oder Einrichtung einen Vertrag zur Auftragsverarbeitung ab, werden außerdem deren Name und Anschrift sowie dein Name, deine Funktion und die angegebene E-Mail-Adresse gespeichert, bis das Konto gelöscht wird.',
             `Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Daten bleiben gespeichert, bis du sie löschst, Auswertungen höchstens 12 Monate. Dein Konto mit allen Quizzen und Auswertungen löschst du selbst: Klick nach dem Anmelden oben rechts auf deinen Benutzernamen. Wenn das nicht klappt, schreib an ${MAIL}.`,
           ],
         },
@@ -126,13 +127,14 @@ export const LEGAL: Record<'imprint' | 'privacy', Record<Lang, LegalText>> = {
           text: [
             'Blurtzy processes the name you type, your creature, your answers, how long you took, how much you risked, and your score. Everyone in the room sees name, creature and score on the big screen. A made-up name is best, especially if you are under 18.',
             'After the game the host sees results with names, answers, answer times and scores. They are deleted automatically 12 months after the game at the latest, or earlier if the host deletes them or their account. The running room itself only lives in memory and disappears after about two hours without use.',
-            'The legal basis is Art. 6 (1) (f) GDPR; the legitimate interest is running the game and showing how it went. If a school or another organiser uses Blurtzy, it is itself responsible for being allowed to process its players’ data.',
+            'The legal basis is Art. 6 (1) (f) GDPR; the legitimate interest is running the game and showing how it went. If a school or another organisation uses Blurtzy with a data processing agreement, it is the controller and I only process the data on its behalf. It can then tell you the legal basis and whom to contact. The agreement is at https://blurtzy.com/avv',
           ],
         },
         {
           title: 'When you have an account',
           text: [
             'Blurtzy stores your username, email address, your password as a hash, your quizzes and the results of your games. The email address is used to confirm your account and to reset your password. You will not get any advertising.',
+            'If you conclude a data processing agreement for your school or organisation, its name and address and your name, position and the email address you enter are stored as well, until the account is deleted.',
             `The legal basis is Art. 6 (1) (b) GDPR. The data is kept until you delete it, results for 12 months at most. You can delete your account with all quizzes and results yourself: after logging in, click your username at the top right. If that does not work, write to ${MAIL}.`,
           ],
         },

@@ -53,6 +53,9 @@ export const loginUrl = () => `/api/auth/login?ui_locales=${language()}`;
 export const registerUrl = () => `${loginUrl()}&prompt=create`;
 export const LOGOUT = '/api/auth/logout';
 
+/** A concluded data processing agreement, see agreement.ts. */
+export interface Agreement { id: string; version: string; party: string; address: string; name: string; position: string; email: string; signedAt: string }
+
 export class ApiError extends Error {
   constructor(readonly status: number) { super(`The server answered with ${status}`); }
   /** 499 is how Quarkus tells JavaScript that the session is gone. */
@@ -73,6 +76,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 export const api = {
   me: () => call<{ username: string }>('GET', '/me'),
   removeAccount: () => call<void>('DELETE', '/me'),
+  agreement: () => call<Agreement | undefined>('GET', '/agreement'),
+  conclude: (signature: Omit<Agreement, 'id' | 'signedAt'> & { authorised: boolean }) => call<Agreement>('POST', '/agreement', signature),
   quizzes: () => call<QuizSummary[]>('GET', '/quizzes'),
   quiz: (id: string) => call<Quiz>('GET', `/quizzes/${id}`),
   create: (draft: Draft) => call<Quiz>('POST', '/quizzes', draft),

@@ -3,7 +3,7 @@ import type { Texts } from './en';
 export const de: Texts = {
   language: { label: 'Sprache', auto: 'Automatisch' },
   nav: { main: 'Hauptmenü', quizzes: 'Quizze', results: 'Auswertungen', assistants: 'KI-Assistenten', account: 'Dein Konto', logIn: 'Anmelden', logOut: 'Abmelden' },
-  legal: { label: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz' },
+  legal: { label: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz', agreement: 'AVV für Schulen' },
   sound: { on: 'Ton ist an', off: 'Ton ist aus' },
 
   bodies: ['Tropfen', 'Stachel', 'Wolke', 'Bohne', 'Wabbel', 'Hörnchen'],
@@ -203,11 +203,31 @@ export const de: Texts = {
     markRight: 'Als richtig markieren',
   },
 
+  agreement: {
+    title: 'Vertrag zur Auftragsverarbeitung (AVV)',
+    intro: 'Nutzt eine Schule oder eine andere Einrichtung Blurtzy mit ihren Leuten, braucht sie diesen Vertrag mit dem Betreiber (Art. 28 DSGVO). Er verwendet die Standardvertragsklauseln der EU-Kommission.',
+    done: (party, date) => `Abgeschlossen für ${party} am ${date}.`,
+    missing: 'Nutzt du Blurtzy für eine Schule oder eine andere Einrichtung? Dann braucht sie einen Vertrag zur Auftragsverarbeitung. Du kannst ihn online abschließen.',
+    open: 'AVV öffnen',
+    readAndConclude: 'Lesen und abschließen',
+    print: 'Drucken oder als PDF speichern',
+    toForm: 'Zum Formular',
+    conclude: 'Vertrag abschließen',
+    needAccount: ['Der Vertrag gehört zu einem Konto. ', 'Melde dich an oder registriere dich', ' und komm dann auf diese Seite zurück.'],
+    who: 'Vertragspartner ist die Schule, nicht du persönlich. Meist schließt ihn die Schulleitung ab oder jemand, den sie damit beauftragt hat. Er gilt nur für dieses Konto.',
+    fields: { party: 'Schule oder Einrichtung', address: 'Anschrift', name: 'Dein Name', position: 'Deine Funktion', email: 'E-Mail für Mitteilungen zum Datenschutz' },
+    authorised: 'Ich darf für diese Schule oder Einrichtung unterschreiben und stimme dem Vertrag oben mit seinen Anhängen in ihrem Namen zu.',
+    submit: 'Vertrag abschließen',
+    keepCopy: 'Speichere dir ein Exemplar: Wenn du das Konto löschst, wird auch der Vertrag gelöscht.',
+    toAccount: 'Zurück zu deinem Konto',
+    failed: { load: 'Dein Konto wurde nicht geladen. Lade die Seite neu, um den Vertrag abzuschließen.', conclude: 'Der Vertrag wurde nicht abgeschlossen. Prüf deine Angaben und deine Verbindung und versuch es noch mal.', conflict: 'Es gibt schon einen Vertrag, oder der Text hat sich geändert. Lade die Seite neu.' },
+  },
+
   account: {
     title: 'Dein Konto',
     signedInAs: 'Angemeldet als',
     remove: 'Konto löschen',
-    removeText: 'Damit löschst du dein Konto, alle deine Quizze und alle Auswertungen deiner Spiele. Räume, die gerade offen sind, werden geschlossen.',
+    removeText: 'Damit löschst du dein Konto, alle deine Quizze, alle Auswertungen deiner Spiele und deinen AVV. Räume, die gerade offen sind, werden geschlossen.',
     sure: 'Konto löschen?',
     sureText: 'Deine Quizze und Auswertungen sind dann auch weg. Das lässt sich nicht rückgängig machen.',
     typeName: (name) => `Tipp zur Bestätigung deinen Benutzernamen ${name} ein`,

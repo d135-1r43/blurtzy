@@ -4,7 +4,7 @@ import type { InsightKind } from '../api';
 export const en = {
   language: { label: 'Language', auto: 'Automatic' },
   nav: { main: 'Main', quizzes: 'Quizzes', results: 'Results', assistants: 'AI assistants', account: 'Your account', logIn: 'Log in', logOut: 'Log out' },
-  legal: { label: 'Legal', imprint: 'Legal notice', privacy: 'Privacy' },
+  legal: { label: 'Legal', imprint: 'Legal notice', privacy: 'Privacy', agreement: 'Schools: DPA' },
   sound: { on: 'Sound is on', off: 'Sound is off' },
 
   bodies: ['Drip', 'Spike', 'Puff', 'Bean', 'Wobble', 'Horns'],
@@ -211,11 +211,31 @@ export const en = {
     markRight: 'Mark answer right',
   },
 
+  agreement: {
+    title: 'Data processing agreement',
+    intro: 'If a school or another organisation uses Blurtzy with its people, it needs this agreement with the operator (Art. 28 GDPR). It uses the standard contractual clauses of the European Commission. The contract itself is in German.',
+    done: (party: string, date: string) => `Concluded for ${party} on ${date}.`,
+    missing: 'Do you use Blurtzy for a school or another organisation? Then it needs a data processing agreement. You can conclude it online.',
+    open: 'Open the agreement',
+    readAndConclude: 'Read and conclude',
+    print: 'Print or save as PDF',
+    toForm: 'Go to the form',
+    conclude: 'Conclude the agreement',
+    needAccount: ['The agreement belongs to an account. ', 'Log in or register', ' and come back to this page.'],
+    who: 'The school is the contracting party, not you personally. Usually the head of the school or someone they have authorised concludes it. It covers this account only.',
+    fields: { party: 'School or organisation', address: 'Address', name: 'Your name', position: 'Your position', email: 'Email for data protection notices' },
+    authorised: 'I may sign for this school or organisation, and I agree to the contract above with its annexes on its behalf.',
+    submit: 'Conclude the agreement',
+    keepCopy: 'Save a copy for your records: if you delete the account, the agreement is deleted too.',
+    toAccount: 'Back to your account',
+    failed: { load: 'Your account did not load. Reload the page to conclude the agreement.', conclude: 'The agreement was not concluded. Check your entries and your connection and try again.', conflict: 'There is already an agreement, or its text has changed. Reload the page.' },
+  },
+
   account: {
     title: 'Your account',
     signedInAs: 'Signed in as',
     remove: 'Delete account',
-    removeText: 'This deletes your account, all your quizzes and all results of your games. Rooms that are open right now close.',
+    removeText: 'This deletes your account, all your quizzes, all results of your games and your data processing agreement. Rooms that are open right now close.',
     sure: 'Delete your account?',
     sureText: 'Your quizzes and results go with it. This can’t be undone.',
     typeName: (name: string) => `Type your username ${name} to confirm`,

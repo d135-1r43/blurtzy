@@ -107,6 +107,19 @@
 .legal p { white-space: pre-line; overflow-wrap: anywhere; }
 .desk .legallinks { padding: 1rem 1.5rem 1.5rem; font-size: .9375rem; }
 .desk .legallinks a { color: var(--soft); }
+.contract h4 { margin: 1rem 0 .25rem; font: 800 1rem/1.4 var(--body); }
+.contract h3 { margin-top: 1.5rem; }
+.contract h3.part { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.contract .paper { margin: 1.5rem 0; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); }
+.contract .paper > h2 { margin-top: 0; }
+.contract .paper section { margin: 0; padding: 0; border: 0; border-radius: 0; }
+.contract .item { position: relative; padding-left: 2rem; }
+.contract .item.inner { margin-left: 2rem; }
+.contract .item > span { position: absolute; left: 0; }
+.agree { display: grid; gap: 1rem; }
+.agree .tick { display: flex; align-items: flex-start; gap: .6rem; }
+.agree .tick input { flex: none; margin-top: .2rem; }
+#conclude { scroll-margin-top: 5rem; }
 .snippet { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; }
 .snippet code { min-width: 0; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .375rem; background: #fff; font: 500 .9375rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
 
@@ -207,5 +220,8 @@
 @media print {
   .deskbar, .legallinks, .report section:nth-last-of-type(-n + 2), .sort { display: none; }
   .desk { background: #fff; }
+  .contract .screenonly { display: none; }
+  .contract .paper { margin: 0; padding: 0; border: 0; }
+  .contract :is(h2, h3, h4) { break-after: avoid; }
   .report i, .mark { print-color-adjust: exact; }
 }

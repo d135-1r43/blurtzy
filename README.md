@@ -38,7 +38,7 @@ This also starts Postgres and Keycloak from `compose-devservices.yml`. Open <htt
 `dev` with the password `blurtzy-dev`, or register (any address works, no mail is sent). Phones must be on the same network; the lobby shows
 this computer's LAN address. Host from `localhost`: the login only accepts that address in development.
 
-The `dev` account always has a **Sample quiz** and the results of two games, from `src/main/resources/db/dev/`. If you delete
+The `dev` account always has a **Sample quiz** the results of two games and a concluded data processing agreement, from `src/main/resources/db/dev/`. If you delete
 them, they are back after the next start; your edits to the quiz stay. If they are missing, your `.dev-db/` is older than this feature.
 
 Development data lives in `.dev-db/`; delete that folder to start over. Keycloak's admin console is at
@@ -95,6 +95,11 @@ refuses, nothing is deleted.
 `src/main/webui/src/legal.ts`. They name its operator, so they and the links to them only appear on blurtzy.com and localhost.
 **If you run your own public Blurtzy, you need your own:** change the texts and the host names there and in the login theme's `blob.js`.
 Keep the privacy policy in step with what the app stores.
+
+`/avv` is the data processing agreement (Art. 28 GDPR) for schools. Everyone can read it, and an account can conclude it for its
+school; `agreement` in Postgres keeps who did and which version. `avv-clauses.json` holds the official clauses of Decision (EU)
+2021/915, which must stay as they are. The annexes in `agreement.ts` describe this installation. Once a version is
+released, don't change it, but add a new one.
 
 ## AI assistants (MCP)
 
@@ -190,6 +195,7 @@ starts, registers two accounts, keeps their quizzes apart and deletes one (`.git
 | `GET /api/auth/logout` | Sign out of Blurtzy and Keycloak |
 | `GET /api/me` | Who is signed in |
 | `DELETE /api/me` | Delete the account with all quizzes and results |
+| `GET/POST /api/agreement` | The account's data processing agreement |
 | `GET/POST /api/quizzes`, `GET/PUT/DELETE /api/quizzes/{id}`, `POST /api/quizzes/{id}/copy` | The signed-in user's quizzes |
 | `GET /api/results`, `GET/DELETE /api/results/{id}` | The games the signed-in user has hosted |
 | `GET /api/results/{id}/ranking.csv`, `/answers.csv`, `?lang=de` | The same as CSV |

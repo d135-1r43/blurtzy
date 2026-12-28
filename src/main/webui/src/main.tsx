@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Account from './pages/Account';
 import Assistants from './pages/Assistants';
+import Contract from './pages/Contract';
 import Editor from './pages/Editor';
 import Home from './pages/Home';
 import Host from './pages/Host';
@@ -32,6 +33,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/account" element={<Account />} />
         <Route path="/assistants" element={<Assistants />} />
         {SHOW_LEGAL && <Route path="/impressum" element={<Legal page="imprint" />} />}
+        {SHOW_LEGAL && <Route path="/avv" element={<Contract />} />}
         {SHOW_LEGAL && <Route path="/datenschutz" element={<Legal page="privacy" />} />}
         <Route path="*" element={<Home />} />
       </Routes>

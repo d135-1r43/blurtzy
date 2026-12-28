@@ -61,6 +61,9 @@ def check(what, got, wanted):
 
 visitor, alice, bob = Visitor(), Visitor(), Visitor()
 check("the frontend is served", "<title>Blurtzy</title>" in visitor.open("/")[1], True)
+for page in ("/", "/quizzes"):
+    with urllib.request.urlopen(BASE + page, timeout=20) as response:
+        check(f"browsers ask for a new {page}", response.headers.get_all("Cache-Control"), ["no-cache"])
 check("visitors have no quizzes", visitor.api("GET", "/quizzes")[0], 499)
 for private in ("/auth/admin/", "/auth/admin/realms", "/auth/metrics", "/q/health"):
     check(f"{private} is not public", visitor.open(private)[0], 404)

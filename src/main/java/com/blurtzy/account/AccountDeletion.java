@@ -1,5 +1,6 @@
 package com.blurtzy.account;
 
+import com.blurtzy.agreement.Agreement;
 import com.blurtzy.game.GameRegistry;
 import com.blurtzy.quiz.Quiz;
 import com.blurtzy.result.GameResult;
@@ -24,6 +25,7 @@ public class AccountDeletion {
         games.closeAll(owner);
         Quiz.delete("owner", owner);
         GameResult.delete("owner", owner);
+        Agreement.delete("owner", owner);
         accounts.delete(owner);
     }
 }
