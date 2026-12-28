@@ -4,6 +4,7 @@ import { api, LOGOUT } from '../api';
 import { useLanguage } from '../i18n';
 import { Logo } from './bits';
 import { LanguageSelect } from './LanguageSelect';
+import { LegalLinks } from './LegalLinks';
 
 /** Plain, quiet frame for the pages where people work rather than play. */
 export function Desk({ bar, children }: { bar?: ReactNode; children: ReactNode }) {
@@ -14,6 +15,7 @@ export function Desk({ bar, children }: { bar?: ReactNode; children: ReactNode }
         {bar}
       </header>
       <main>{children}</main>
+      <LegalLinks />
     </div>
   );
 }

@@ -10,10 +10,12 @@ import Editor from './pages/Editor';
 import Home from './pages/Home';
 import Host from './pages/Host';
 import Join from './pages/Join';
+import Legal from './pages/Legal';
 import Play from './pages/Play';
 import Quizzes from './pages/Quizzes';
 import Report from './pages/Report';
 import Results from './pages/Results';
+import { SHOW_LEGAL } from './legal';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -27,6 +29,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/results" element={<Results />} />
         <Route path="/results/:id" element={<Report />} />
         <Route path="/assistants" element={<Assistants />} />
+        {SHOW_LEGAL && <Route path="/impressum" element={<Legal page="imprint" />} />}
+        {SHOW_LEGAL && <Route path="/datenschutz" element={<Legal page="privacy" />} />}
         <Route path="*" element={<Home />} />
       </Routes>
     </BrowserRouter>

@@ -85,6 +85,9 @@ a:hover { color: var(--ink); text-decoration-thickness: 3px; }
 .pf-v5-c-alert__title, .pf-v5-c-alert__icon { color: var(--milk); font-weight: 700; }
 .pf-v5-c-helper-text__item-text.pf-m-error { color: #a3005c; font-weight: 800; }
 
+.legallinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: 1.5rem; }
+.legallinks a { padding: .5rem 0; }
+
 @keyframes turn { to { transform: rotate(1turn); } }
 @keyframes wave { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-.07em) rotate(-3deg); } 75% { transform: translateY(.05em) rotate(2.5deg); } }
 @keyframes ooze { 50% { transform: scaleY(1.14); } }

@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n';
 import { Creature } from '../ui/Creature';
 import { Logo, Stage } from '../ui/bits';
 import { LanguageSelect } from '../ui/LanguageSelect';
+import { LegalLinks } from '../ui/LegalLinks';
 
 /** Where players without a QR scanner type the room code. */
 export default function Join() {
@@ -42,6 +43,7 @@ export default function Join() {
       </form>
       {problem && <p className="problem" role="alert">{problem}</p>}
       <LanguageSelect />
+      <LegalLinks />
     </Stage>
   );
 }

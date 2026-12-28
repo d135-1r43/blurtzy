@@ -4,6 +4,7 @@ import type { InsightKind } from '../api';
 export const en = {
   language: { label: 'Language', auto: 'Automatic' },
   nav: { main: 'Main', quizzes: 'Quizzes', results: 'Results', assistants: 'AI assistants', logIn: 'Log in', logOut: 'Log out' },
+  legal: { label: 'Legal', imprint: 'Legal notice', privacy: 'Privacy' },
   sound: { on: 'Sound is on', off: 'Sound is off' },
 
   bodies: ['Drip', 'Spike', 'Puff', 'Bean', 'Wobble', 'Horns'],

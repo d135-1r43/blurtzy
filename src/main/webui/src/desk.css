@@ -102,6 +102,9 @@
 .guide ol { padding-left: 1.4rem; list-style: decimal; }
 .guide li + li { margin-top: .35rem; }
 .guide section { margin-bottom: .75rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); }
+.legal p { white-space: pre-line; overflow-wrap: anywhere; }
+.desk .legallinks { padding: 1rem 1.5rem 1.5rem; font-size: .9375rem; }
+.desk .legallinks a { color: var(--soft); }
 .snippet { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; }
 .snippet code { min-width: 0; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .375rem; background: #fff; font: 500 .9375rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
 
@@ -200,7 +203,7 @@
   .report :is(details, h2) { scroll-margin-top: 8.5rem; }
 }
 @media print {
-  .deskbar, .report section:nth-last-of-type(-n + 2), .sort { display: none; }
+  .deskbar, .legallinks, .report section:nth-last-of-type(-n + 2), .sort { display: none; }
   .desk { background: #fff; }
   .report i, .mark { print-color-adjust: exact; }
 }

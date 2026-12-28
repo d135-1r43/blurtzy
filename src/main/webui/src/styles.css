@@ -158,6 +158,11 @@ textarea { resize: vertical; display: block; }
 .source svg { width: 1.5rem; margin-right: .55rem; fill: currentColor; }
 .finale .cta { justify-content: center; margin-top: 1.5rem; }
 
+/* ---- legal links ---- */
+.legallinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
+.legallinks a { padding: .6rem 0; }
+.finale .legallinks { margin-top: 2rem; }
+
 /* ---- join page ---- */
 .joinpage .wordmark { font-size: clamp(3.5rem, 9vw, 5.5rem); }
 .joinpage .creature { width: min(40vw, 13rem); }

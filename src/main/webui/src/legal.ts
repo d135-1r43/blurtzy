@@ -1,0 +1,168 @@
+import type { Lang } from './i18n';
+
+/**
+ * The legal notice and privacy policy of blurtzy.com. They name its operator and describe its server, so
+ * other installations must not show them: whoever runs one needs their own. See "Legal pages" in README.md.
+ */
+export const SHOW_LEGAL = ['blurtzy.com', 'localhost', '127.0.0.1'].includes(location.hostname);
+
+export interface Section { title: string; text: string[]; list?: string[] }
+export interface LegalText { title: string; intro?: string; sections: Section[] }
+
+const ADDRESS = 'Markus Herhoffer\nScheyerer Str. 50\n85276 Pfaffenhofen a. d. Ilm';
+const MAIL = 'markus@herhoffer.net';
+
+export const LEGAL: Record<'imprint' | 'privacy', Record<Lang, LegalText>> = {
+  imprint: {
+    de: {
+      title: 'Impressum',
+      sections: [
+        { title: 'Angaben gemäß § 5 DDG', text: [`${ADDRESS}\nDeutschland`] },
+        { title: 'Kontakt', text: [`E-Mail: ${MAIL}\nWeb: https://herhoffer.net`] },
+        { title: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', text: ['Markus Herhoffer, Anschrift wie oben'] },
+        { title: 'Art des Angebots', text: ['Blurtzy ist ein privates, nicht-kommerzielles Open-Source-Projekt. Die Nutzung ist kostenlos. Der Quelltext steht unter der MIT-Lizenz: https://github.com/d135-1r43/blurtzy'] },
+        {
+          title: 'Haftung für Inhalte',
+          text: [
+            'Als Diensteanbieter bin ich für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Quizze und Spielernamen geben die Nutzerinnen und Nutzer selbst ein. Ich bin nicht verpflichtet, solche fremden Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.',
+            'Verpflichtungen zur Entfernung oder Sperrung von Informationen nach den allgemeinen Gesetzen bleiben unberührt. Sobald ich von einer konkreten Rechtsverletzung erfahre, entferne ich die Inhalte umgehend. Hinweise bitte an die oben genannte E-Mail-Adresse.',
+          ],
+        },
+        { title: 'Haftung für Links', text: ['Dieses Angebot enthält Links zu externen Websites, auf deren Inhalte ich keinen Einfluss habe. Für sie ist stets der jeweilige Anbieter verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entferne ich derartige Links umgehend.'] },
+        { title: 'Verbraucherstreitbeilegung', text: ['Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.'] },
+      ],
+    },
+    en: {
+      title: 'Legal notice',
+      intro: 'This notice is required by German law. The German version is the binding one.',
+      sections: [
+        { title: 'Information according to § 5 DDG', text: [`${ADDRESS}\nGermany`] },
+        { title: 'Contact', text: [`Email: ${MAIL}\nWeb: https://herhoffer.net`] },
+        { title: 'Responsible for the content according to § 18 (2) MStV', text: ['Markus Herhoffer, address as above'] },
+        { title: 'About this service', text: ['Blurtzy is a private, non-commercial open source project. It is free to use. The source code is available under the MIT License: https://github.com/d135-1r43/blurtzy'] },
+        {
+          title: 'Liability for content',
+          text: [
+            'As the provider I am responsible for my own content on these pages under general law. Quizzes and player names are entered by the users themselves. I am not obliged to monitor such third-party information or to look for signs of unlawful activity.',
+            'Obligations to remove or block information under general law remain unaffected. As soon as I learn of a specific infringement, I remove the content without delay. Please report it to the email address above.',
+          ],
+        },
+        { title: 'Liability for links', text: ['This service links to external websites whose content I cannot influence. Their respective providers are responsible for them. If I learn of an infringement, I remove the link without delay.'] },
+        { title: 'Consumer dispute resolution', text: ['I am neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.'] },
+      ],
+    },
+  },
+
+  privacy: {
+    de: {
+      title: 'Datenschutzerklärung',
+      intro: 'Kurz gesagt: keine Werbung, kein Tracking, keine Analyse. Wer mitspielt, braucht kein Konto, und ein Fantasiename genügt.',
+      sections: [
+        { title: 'Verantwortlicher', text: [`${ADDRESS}\nE-Mail: ${MAIL}`] },
+        {
+          title: 'Wenn du die Seite aufrufst',
+          text: [
+            'Dein Browser überträgt technisch notwendige Verbindungsdaten, vor allem deine IP-Adresse, die aufgerufene Adresse, den Zeitpunkt und die Browserkennung. Ohne sie lässt sich die Seite nicht ausliefern. Bei Fehlern und fehlgeschlagenen Anmeldungen können sie in technischen Protokollen stehen, um Störungen und Angriffe zu erkennen.',
+            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse ist ein sicherer und zuverlässiger Betrieb. Schriften, Bilder und Töne kommen vom selben Server. Es werden keine Inhalte von Dritten nachgeladen.',
+          ],
+        },
+        {
+          title: 'Wenn du mitspielst',
+          text: [
+            'Verarbeitet werden der Name, den du eintippst, dein Wesen, deine Antworten, wie lange du gebraucht hast, wie viel du riskiert hast, und deine Punkte. Name, Wesen und Punkte sehen alle im Raum auf dem großen Bildschirm. Nimm am besten einen Fantasienamen, vor allem, wenn du noch nicht volljährig bist.',
+            'Nach dem Spiel sieht der Gastgeber eine Auswertung mit Namen, Antworten, Antwortzeiten und Punkten. Sie bleibt gespeichert, bis der Gastgeber sie löscht oder sein Konto gelöscht wird. Der laufende Raum selbst liegt nur im Arbeitsspeicher und verschwindet, wenn er etwa zwei Stunden nicht benutzt wurde.',
+            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse ist, das Spiel durchzuführen und auszuwerten. Setzt eine Schule oder ein anderer Veranstalter Blurtzy ein, ist diese Stelle selbst dafür verantwortlich, dass sie die Daten ihrer Mitspielenden verarbeiten darf.',
+          ],
+        },
+        {
+          title: 'Wenn du ein Konto hast',
+          text: [
+            'Gespeichert werden Benutzername, E-Mail-Adresse, dein Passwort als Hash, deine Quizze und die Auswertungen deiner Spiele. Die E-Mail-Adresse dient dazu, dein Konto zu bestätigen und dein Passwort zurückzusetzen. Werbung bekommst du nicht.',
+            `Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Daten bleiben gespeichert, bis du sie löschst. Quizze und Auswertungen löschst du selbst in der App. Um dein Konto mit allen Daten löschen zu lassen, schreib an ${MAIL}.`,
+          ],
+        },
+        {
+          title: 'Wenn du einen KI-Assistenten verbindest',
+          text: ['Das passiert nur, wenn du es selbst einrichtest und erlaubst. Dein Assistent kann dann deine Quizze und Auswertungen lesen, auch die Namen der Mitspielenden, und der Anbieter des Assistenten verarbeitet diese Daten nach seinen eigenen Bedingungen, möglicherweise außerhalb der EU. Rechtsgrundlage für die Weitergabe ist Art. 6 Abs. 1 lit. b DSGVO.'],
+        },
+        {
+          title: 'Cookies und Speicher im Browser',
+          text: ['Blurtzy nutzt nur, was für den Betrieb unbedingt erforderlich ist. Eine Einwilligung ist dafür nach § 25 Abs. 2 Nr. 2 TDDDG nicht nötig, deshalb gibt es kein Cookie-Banner.'],
+          list: [
+            'Cookies für die Anmeldung: Sie entstehen erst, wenn du dich anmeldest oder registrierst, und halten dich angemeldet.',
+            'Lokaler Speicher: deine Sprache, ob der Ton aus ist, ob du angemeldet bist, und dein Platz im Raum, damit du nach einem Neuladen weiterspielen kannst. Gastgeber speichern dort auch den Schlüssel zu ihrem Raum. Diese Einträge bleiben, bis du sie im Browser löschst.',
+          ],
+        },
+        {
+          title: 'Wer die Daten bekommt',
+          text: ['Server und E-Mail-Versand laufen bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland. Hetzner verarbeitet die Daten in meinem Auftrag. Abgesehen von KI-Assistenten, die du selbst verbindest, gebe ich keine Daten weiter, es sei denn, ich bin gesetzlich dazu verpflichtet.'],
+        },
+        {
+          title: 'Deine Rechte',
+          text: [
+            `Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO). Schreib dafür an ${MAIL}. Hast du ohne Konto mitgespielt, nenn bitte den Spielnamen, den Zeitpunkt und den Gastgeber, sonst lässt sich dein Eintrag nicht finden.`,
+            'Widerspruchsrecht: Gegen jede Verarbeitung, die auf Art. 6 Abs. 1 lit. f DSGVO beruht, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch einlegen (Art. 21 DSGVO).',
+            'Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. Zuständig ist das Bayerische Landesamt für Datenschutzaufsicht: https://www.lda.bayern.de',
+            'Angaben sind freiwillig. Ohne Namen kannst du aber nicht mitspielen, und ohne E-Mail-Adresse kein Konto anlegen. Eine automatisierte Entscheidungsfindung im Sinne von Art. 22 DSGVO findet nicht statt.',
+          ],
+        },
+        { title: 'Stand', text: ['Dezember 2026'] },
+      ],
+    },
+    en: {
+      title: 'Privacy policy',
+      intro: 'In short: no ads, no tracking, no analytics. Players need no account, and a made-up name is enough.',
+      sections: [
+        { title: 'Controller', text: [`${ADDRESS}\nGermany\nEmail: ${MAIL}`] },
+        {
+          title: 'When you open the site',
+          text: [
+            'Your browser sends connection data that is technically necessary, above all your IP address, the address you open, the time and your browser’s identification. The site cannot be delivered without it. After errors and failed sign-ins it may appear in technical logs, which help to spot faults and attacks.',
+            'The legal basis is Art. 6 (1) (f) GDPR; the legitimate interest is a secure and reliable service. Fonts, images and sounds come from the same server. Nothing is loaded from third parties.',
+          ],
+        },
+        {
+          title: 'When you play',
+          text: [
+            'Blurtzy processes the name you type, your creature, your answers, how long you took, how much you risked, and your score. Everyone in the room sees name, creature and score on the big screen. A made-up name is best, especially if you are under 18.',
+            'After the game the host sees results with names, answers, answer times and scores. They are kept until the host deletes them or the host’s account is deleted. The running room itself only lives in memory and disappears after about two hours without use.',
+            'The legal basis is Art. 6 (1) (f) GDPR; the legitimate interest is running the game and showing how it went. If a school or another organiser uses Blurtzy, it is itself responsible for being allowed to process its players’ data.',
+          ],
+        },
+        {
+          title: 'When you have an account',
+          text: [
+            'Blurtzy stores your username, email address, your password as a hash, your quizzes and the results of your games. The email address is used to confirm your account and to reset your password. You will not get any advertising.',
+            `The legal basis is Art. 6 (1) (b) GDPR. The data is kept until you delete it. You can delete quizzes and results yourself in the app. To have your account deleted with all its data, write to ${MAIL}.`,
+          ],
+        },
+        {
+          title: 'When you connect an AI assistant',
+          text: ['This only happens if you set it up and allow it yourself. Your assistant can then read your quizzes and results, including the players’ names, and its provider processes this data under its own terms, possibly outside the EU. The legal basis for passing it on is Art. 6 (1) (b) GDPR.'],
+        },
+        {
+          title: 'Cookies and browser storage',
+          text: ['Blurtzy only uses what is strictly necessary to work. Under § 25 (2) no. 2 TDDDG this needs no consent, so there is no cookie banner.'],
+          list: [
+            'Sign-in cookies: they are only set when you log in or register, and keep you signed in.',
+            'Local storage: your language, whether the sound is off, whether you are signed in, and your seat in the room, so that you can keep playing after a reload. Hosts also store the key to their room there. These entries stay until you clear them in your browser.',
+          ],
+        },
+        {
+          title: 'Who receives the data',
+          text: ['The server and outgoing email are run by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany. Hetzner processes the data on my behalf. Apart from AI assistants you connect yourself, I pass on no data unless the law requires it.'],
+        },
+        {
+          title: 'Your rights',
+          text: [
+            `You have the right to access, rectification, erasure, restriction of processing and data portability (Art. 15 to 20 GDPR). Write to ${MAIL}. If you played without an account, please include the player name, the time and the host, as your entry cannot be found otherwise.`,
+            'Right to object: you can object at any time, on grounds relating to your particular situation, to any processing based on Art. 6 (1) (f) GDPR (Art. 21 GDPR).',
+            'You can also complain to a data protection authority. The one responsible is the Bayerisches Landesamt für Datenschutzaufsicht: https://www.lda.bayern.de',
+            'Providing data is voluntary. However, you cannot play without a name or create an account without an email address. There is no automated decision-making within the meaning of Art. 22 GDPR.',
+          ],
+        },
+        { title: 'Last updated', text: ['December 2026'] },
+      ],
+    },
+  },
+};

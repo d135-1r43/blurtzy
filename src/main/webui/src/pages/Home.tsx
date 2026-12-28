@@ -7,6 +7,7 @@ import { COLORS, Creature } from '../ui/Creature';
 import { Noisemaker } from '../ui/Noisemaker';
 import { Band, Burst, Letters, Splatter, Stage, Words } from '../ui/bits';
 import { LanguageSelect } from '../ui/LanguageSelect';
+import { LegalLinks } from '../ui/LegalLinks';
 import { powerAt, useHold } from '../ui/useHold';
 
 const SOURCE = 'https://github.com/d135-1r43/blurtzy';
@@ -145,6 +146,7 @@ export default function Home() {
               {t.home.github}
             </a>
           </div>
+          <LegalLinks />
         </div>
       </Band>
     </Stage>

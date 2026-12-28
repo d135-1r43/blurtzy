@@ -8,6 +8,7 @@ import { BODIES, COLORS, Creature } from '../ui/Creature';
 import { Noisemaker } from '../ui/Noisemaker';
 import { Bump, Burst, Rolling, Splatter, Stage, Words } from '../ui/bits';
 import { LanguageSelect } from '../ui/LanguageSelect';
+import { LegalLinks } from '../ui/LegalLinks';
 import { blurtSound, powerAt, useHold } from '../ui/useHold';
 
 const pick = (n: number) => Math.floor(Math.random() * n);
@@ -170,6 +171,7 @@ function Dresser({ code, problem, online, join }: { code: string; problem: strin
         <button className="btn big" disabled={!name.trim() || !online}>{online ? t.play.jumpIn : t.play.connecting}</button>
       </form>
       <LanguageSelect />
+      <LegalLinks />
     </Stage>
   );
 }

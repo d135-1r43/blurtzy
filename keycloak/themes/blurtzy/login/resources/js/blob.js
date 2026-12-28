@@ -1,3 +1,17 @@
+/* The legal pages belong to blurtzy.com, so other installations don't link to them; see legal.ts. */
+addEventListener('DOMContentLoaded', () => {
+  const box = document.querySelector('.pf-v5-c-login__container');
+  if (!box || !['blurtzy.com', 'localhost', '127.0.0.1'].includes(location.hostname)) return;
+  const german = document.documentElement.lang.startsWith('de');
+  // In development the app has another port than Keycloak
+  const app = location.port === '8180' ? 'http://localhost:8080' : '';
+  box.insertAdjacentHTML('beforeend', `
+    <nav class="legallinks" aria-label="${german ? 'Rechtliches' : 'Legal'}">
+      <a href="${app}/impressum" target="_blank">${german ? 'Impressum' : 'Legal notice'}</a>
+      <a href="${app}/datenschutz" target="_blank">${german ? 'Datenschutz' : 'Privacy'}</a>
+    </nav>`);
+});
+
 /* The Blurtzy blob watches you type, and politely shuts its eyes at the password. */
 addEventListener('DOMContentLoaded', () => {
   const header = document.getElementById('kc-header');

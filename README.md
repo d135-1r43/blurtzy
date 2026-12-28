@@ -78,6 +78,13 @@ that ends early is kept too.
 
 Results hold the names players typed in. They stay until the host deletes them; deleting the quiz does not delete its results.
 
+## Legal pages
+
+`/impressum` and `/datenschutz` show the legal notice and privacy policy of blurtzy.com, in German and English. The texts are in
+`src/main/webui/src/legal.ts`. They name its operator, so they and the links to them only appear on blurtzy.com and localhost.
+**If you run your own public Blurtzy, you need your own:** change the texts and the host names there and in the login theme's `blob.js`.
+Keep the privacy policy in step with what the app stores.
+
 ## AI assistants (MCP)
 
 Blurtzy is an MCP server at `/mcp` (Streamable HTTP). People add that address to their assistant and log in with their

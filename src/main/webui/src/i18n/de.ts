@@ -3,6 +3,7 @@ import type { Texts } from './en';
 export const de: Texts = {
   language: { label: 'Sprache', auto: 'Automatisch' },
   nav: { main: 'Hauptmenü', quizzes: 'Quizze', results: 'Auswertungen', assistants: 'KI-Assistenten', logIn: 'Anmelden', logOut: 'Abmelden' },
+  legal: { label: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz' },
   sound: { on: 'Ton ist an', off: 'Ton ist aus' },
 
   bodies: ['Tropfen', 'Stachel', 'Wolke', 'Bohne', 'Wabbel', 'Hörnchen'],
