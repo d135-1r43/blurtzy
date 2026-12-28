@@ -1,0 +1,59 @@
+# One grouped pull request per group each week. Majors come on their own, so a breaking one
+# doesn't hold up the rest; packages that only work together stay together even then.
+version: 2
+updates:
+  # pom.xml and the Maven wrapper
+  - package-ecosystem: maven
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Berlin }
+    groups:
+      quarkus:
+        patterns: [ "io.quarkus*" ]
+      maven:
+        patterns: [ "*" ]
+        update-types: [ minor, patch ]
+
+  - package-ecosystem: npm
+    directory: /src/main/webui
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Berlin }
+    groups:
+      react:
+        patterns: [ react, react-dom, "@types/react", "@types/react-dom" ]
+      vite:
+        patterns: [ vite, "@vitejs/*" ]
+      npm:
+        patterns: [ "*" ]
+        update-types: [ minor, patch ]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Berlin }
+    groups:
+      actions:
+        patterns: [ "*" ]
+
+  # Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Berlin }
+    groups:
+      docker:
+        patterns: [ "*" ]
+    ignore:
+      # Java and Node majors are also set in ci.yml (and pom.xml), so change them by hand, together
+      - dependency-name: eclipse-temurin
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: node
+        update-types: [ "version-update:semver-major" ]
+
+  # compose.yml, compose.coolify.yml and compose-devservices.yml
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Europe/Berlin }
+    groups:
+      compose:
+        patterns: [ "*" ]
+    ignore:
+      # A new Postgres major can't read the old data directory; it needs a dump and restore
+      - dependency-name: postgres
+        update-types: [ "version-update:semver-major" ]
