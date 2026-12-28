@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Blurtzy für Lehrkräfte</title>
+<style>
+@font-face{font-family:Lilita;src:url(assets/lilita-one.woff2)}
+@font-face{font-family:Nun;src:url(assets/nunito.woff2);font-weight:200 1000}
+body{margin:0;width:1920px;height:1080px;overflow:hidden;position:relative;background:#2a1140}
+canvas{position:absolute;inset:0}
+.f{position:absolute;opacity:.01;font:20px Lilita}.g{font:800 20px Nun;top:30px}
+</style></head><body><span class="f">Blurtzy ×?!−</span><span class="f g">Blurtzy ×?!−</span>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,TAU=Math.PI*2,main=document.getElementById('c').getContext('2d');let c=main;
+document.fonts.load('20px Lilita');document.fonts.load('800 20px Nun');
+const INK='#2a1140',MILK='#fff9fd',PINK='#ff7dbd',TANG='#ffa03d',LEMON='#ffe45c',LAGOON='#3ad9cf',BERRY='#8f9bff',LIME='#8ce65a',GRAPE='#cf8bff',POO='#9a6240';
+const COL=[PINK,TANG,LEMON,LIME,LAGOON,BERRY,GRAPE,MILK];
+// Downbeats of "Champion of Goo", from Suno's beat analysis
+const D=[.229,1.926,3.61,5.288,6.967,8.647,10.326,12.003,13.675,15.348,17.027,18.702,20.371,22.04,23.706,25.373,27.04,28.706,30.373,32.038,33.705,35.373,37.04,38.704,40.368,42.034,43.698,45.354,47.002,48.644,50.302,51.984,53.67,55.356,57.04];
+const b=(n,q=0)=>D[n]+(D[n+1]-D[n])*q/4;
+const beatPhase=t=>{let i=0;while(i<33&&D[i+1]<=t)i++;return Math.max(0,i*4+(t-D[i])/(D[i+1]-D[i])*4)};
+const cl=(x,a=0,z=1)=>Math.min(z,Math.max(a,x)),mix=(a,z,p)=>a+(z-a)*p;
+const pr=(t,a,d)=>cl((t-a)/d),out=p=>1-(1-p)**3,inn=p=>p*p*p,io=p=>p*p*(3-2*p);
+const boing=p=>p<=0?0:p>=1?1:1-Math.exp(-6*p)*Math.cos(p*13);
+const pop=(t,a,d=.7)=>boing(pr(t,a,d));
+const hit=(t,a,d=.18)=>t<a?0:Math.exp(-(t-a)/d);
+const R=n=>{const x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x)};
+const at=(x,y,r,sx,sy,f)=>{c.save();c.translate(x,y);c.rotate(r);c.scale(sx||1e-4,(sy===undefined?sx:sy)||1e-4);f();c.restore()};
+const st=(w,s=INK)=>{c.lineWidth=w;c.strokeStyle=s;c.lineJoin=c.lineCap='round';c.stroke()};
+const circ=(x,y,r,f,w=0,ry=r,rot=0)=>{c.beginPath();c.ellipse(x,y,r,ry,rot,0,TAU);if(f){c.fillStyle=f;c.fill()}if(w)st(w)};
+const P=(d,f,w=0)=>{const p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(w){c.lineWidth=w;c.strokeStyle=INK;c.lineJoin=c.lineCap='round';c.stroke(p)}};
+const box=(x,y,w,h,r,f,lw=6)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(lw)st(lw)};
+/* ---------- type ---------- */
+const LF=s=>`${s}px Lilita`,NF=s=>`800 ${s}px Nun`;
+const fit=(s,w,max=900)=>{c.font=LF(100);return Math.min(max,100*w/c.measureText(s).width)};
+// Fat sticker lettering: ink outline, ink extrusion, colour on top. fn(i) moves one letter.
+function fat(s,x,y,size,o={}){
+  const {fill=MILK,fn,ex=.07,align='center'}=o;c.font=LF(size);c.textAlign='left';c.textBaseline='alphabetic';
+  const w=c.measureText(s).width,L=[];let cx=align==='center'?x-w/2:align==='right'?x-w:x;
+  [...s].forEach((ch,i)=>{const cw=c.measureText(ch).width;L.push([ch,cx+cw/2,cw,fn?fn(i,s.length):{}]);cx+=cw});
+  for(let pass=0;pass<2;pass++)L.forEach(([ch,lx,cw,m],i)=>{
+    if(ch===' '||m.s===0)return;
+    at(lx+(m.x||0),y-size*.35+(m.y||0),m.r||0,m.sx??m.s??1,m.sy??m.s??1,()=>{
+      c.lineJoin='round';
+      if(!pass){c.strokeStyle=c.fillStyle=INK;c.lineWidth=size*.13;for(let k=0;k<=4;k++)c.strokeText(ch,-cw/2,size*.35+size*ex*k/4)}
+      else{c.fillStyle=m.fill||(Array.isArray(fill)?fill[i%fill.length]:fill);c.fillText(ch,-cw/2,size*.35)}
+    })});
+  return w}
+const slam=(t,a,gap=.05)=>i=>{const p=pop(t,a+i*gap,.6);return{s:p,y:(1-p)*120,r:(1-p)*(i%2?.7:-.7)+Math.sin(t*7+i)*.03}};
+const wave=(t,amp=14)=>i=>({y:Math.sin(t*7.5+i*.7)*amp,r:Math.sin(t*6+i)*.05});
+function pill(s,x,y,size,t,a,o={}){const p=pop(t,a,.6);if(p<=0)return;c.font=NF(size);const w=c.measureText(s).width+size*1.5,h=size*1.75;
+  at(x,y,(o.r||0)+(1-p)*.5,p,p,()=>{box(-w/2,-h/2+9,w,h,h/2,INK);box(-w/2,-h/2,w,h,h/2,o.bg||MILK,7);c.fillStyle=o.fg||INK;c.font=NF(size);c.textAlign='center';c.textBaseline='middle';c.fillText(s,0,size*.05)})}
+/* ---------- cast (paths from the app) ---------- */
+const burr=(n,o,i)=>Array.from({length:n*2},(_,k)=>{const r=k%2?i:o,a=k*Math.PI/n-Math.PI/2;return`${k?'L':'M'}${50+r*Math.cos(a)} ${53+r*Math.sin(a)}`}).join('')+'Z';
+const BOD=['M44.5 12.5Q50 1 55.5 12.5C62 28 87 41 87 64c0 20-17 30-37 30S13 84 13 64C13 41 38 28 44.5 12.5Z',burr(9,45,32),'M28 86C10 88 3 68 17 58 4 42 20 24 36 31 40 10 68 10 71 30c18-5 30 15 17 29 12 12 2 29-15 27-10 8-34 9-45 0Z','M30 9c22-8 33 9 33 23 0 13 28 12 28 36 0 19-19 26-41 26C24 94 9 77 9 50 9 30 14 15 30 9Z','M50 14c30 0 41 18 40 40 6 20-4 40-15 40-7 0-8-7-13-7s-6 7-12 7-7-7-12-7-6 7-13 7C14 94 4 74 10 54 9 32 20 14 50 14Z','M18 8c4 12 12 15 20 15h24c8 0 16-3 20-15 9 12 8 24 4 32 10 30-4 54-36 54S4 70 14 40C10 32 9 20 18 8Z'].map(d=>new Path2D(d));
+const SHINE=[[43,28,32],[50,24,90],[50,23,84],[22,28,28],[31,26,58],[22,31,14]];
+const SHADE=new Path2D('M-5 55C8 92 72 98 105 40V105H-5Z');
+function eye(x,y,r,t,s=0,wide=0){const g=Math.sin(t*2.1+s*3)*r*.28;circ(x,y,r,'#fff');circ(x+g,y+.5,r*(.52-wide*.25),INK);circ(x+g+r*.18,y+.5-r*.2,r*.18,'#fff');circ(x,y,r,0,2.75)}
+function creature(k,x,y,size,t,o={}){ // k=[body,colour,face]; x,y is the foot point
+  const [bd,co,fa]=k,s=o.seed??bd*3+co,q=Math.sin(t*(3+R(s))*1.6+s*2)*.05,u=size/100;
+  at(x,y,o.r||0,(o.sx??1)*(1+q)*u*(o.flip?-1:1),(o.sy??1)*(1-q)*u,()=>{c.translate(-50,-94);
+    c.fillStyle=COL[co];c.fill(BOD[bd]);c.save();c.clip(BOD[bd]);c.globalAlpha=.12;c.fillStyle=INK;c.fill(SHADE);c.globalAlpha=.75;const h=SHINE[bd];circ(h[0],h[1],2.6,'#fff',0,6,h[2]*Math.PI/180);c.restore();
+    c.lineWidth=4.5;c.strokeStyle=INK;c.lineJoin='round';c.stroke(BOD[bd]);
+    const bl=(t*.45+R(s+9))%1>.95?.1:1;c.save();c.translate(0,50);c.scale(1,bl);c.translate(0,-50);const E=(a,b2,r)=>eye(a,b2,r,t,s,o.wide||0);
+    if(fa===0){E(37,50,9);E(63,50,9)}if(fa===1)E(50,47,15);if(fa===2)P('M28 50q8 7 16 0M56 50q8 7 16 0',0,4);if(fa===3){E(36,52,7);E(62,47,12)}
+    if(fa===4){E(37,53,8);E(63,53,8);P('M26 39l18 7M74 39l-18 7',0,5)}if(fa===5){E(30,53,7);E(50,44,8);E(70,53,7)}c.restore();
+    if(o.open){const g=1+Math.sin(t*14+s)*.14;circ(50,75,11.5,INK,0,9.5*g);P('M42 79.5c2-5 14-5 16 0-3 4.5-13 4.5-16 0Z','#ff5c8a')}else if(o.sad)P('M39 78q11-11 22 0',0,4);else P(fa===4?'M40 76q10-8 20 0':'M39 70q11 12 22 0',0,4);
+    if(o.crown){at(50,12-90*(1-o.crown),(1-o.crown)*3,.95,.95,()=>{c.translate(-30,-34);P('M5 35 3 9l15 12L30 4l12 17L57 9l-2 26Z',LEMON,5)})}
+  })}
+function toy(i,x,y,size,r=0){at(x,y,r,size/100,size/100,()=>{c.translate(-50,-50);const f=[PINK,TANG,LEMON,BERRY][i];
+  if(i===0){P('M30 60l7 26h16l-7-22Z',MILK,5);P('M12 38h20L74 14v68L32 60H12Z',f,5);circ(74,48,10,MILK,5,34)}
+  if(i===1){circ(50,83,10,MILK,5);P('M50 14c21 0 28 16 28 34 0 14 4 20 11 28H11c7-8 11-14 11-28 0-18 7-34 28-34Z',f,5);circ(50,12,6,f,5)}
+  if(i===2){P('M11 36v34c0 11 17 20 39 20s39-9 39-20V36Z',f,5);P('M13 50l14 32 14-28 9 34 9-34 14 28 14-32',0,5);circ(50,35,39,MILK,5,17)}
+  if(i===3){P('M38 30h52v21H66a29 29 0 1 1-28-21Z',f,5);circ(38,59,12,MILK,5);P('M56 30v13',0,5)}})}
+/* ---------- calm helpers ---------- */
+const txt=(s,x,y,size,o={})=>{c.font=`${o.w||700} ${size}px Nun`;c.textAlign=o.align||'left';c.textBaseline='middle';c.fillStyle=o.fg||INK;c.fillText(s,x,y);return c.measureText(s).width};
+const SOFT='#6a6072',LINE='#d8d3de',SURE='#1c5cab',TAPPED='#5f9be8',WRONG='#e0662f',NONE='#b9b2c2';
+// Lines rise gently, letter after letter
+const rise=(t,a,gap=.016)=>i=>{const p=out(pr(t,a+i*gap,.55));return{s:p,y:(1-p)*50}};
+const head=(s,y,size,t,a,fill=MILK)=>fat(s,W/2,y,Math.min(size,fit(s,1660)),{fill,ex:.055,fn:rise(t,a)});
+// Fades and slides one group in; the group is drawn on its own layer so that everything in it fades together
+function inn2(t,a,f,dy=36,d=.6){const p=out(pr(t,a,d));if(p<=0)return;if(p>=1)return f();const keep=c,l=layer(1);c=l;f();c=keep;c.save();c.globalAlpha=p;c.drawImage(l.canvas,0,(1-p)*dy,W,H);c.restore()}
+const LAY=[];const layer=i=>{const l=LAY[i]||(LAY[i]=Object.assign(document.createElement('canvas'),{width:W*2,height:H*2}).getContext('2d'));l.setTransform(2,0,0,2,0,0);l.textRendering='geometricPrecision';l.imageSmoothingQuality='low';l.globalAlpha=1;l.clearRect(0,0,W,H);return l};
+function bg(a,z,t){c.fillStyle=a;c.fillRect(0,0,W,H);const o=(t*10)%320;for(let y=-3;y<8;y++)for(let x=-3;x<14;x++)circ(x*160+(y%2?80:0)+o,y*160+o,30,z)}
+const card=(x,y,w,h,r=18)=>{c.beginPath();c.roundRect(x,y+8,w,h,r);c.fillStyle='rgba(42,17,64,.13)';c.fill();c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle='#fff';c.fill();st(2.5,LINE)};
+const CAST=[[0,0,0],[5,5,4],[2,3,1],[1,1,5],[4,4,3],[3,6,2],[0,2,1],[5,0,5],[2,7,0],[1,4,4],[4,1,1],[3,3,3],[0,6,5],[2,0,2],[5,2,0],[4,5,0]];
+const NAMES=['Mia','Tom','Ayşe','Lena','Ben','Zoe','Finn','Emil','Ida','Max','Nele','Jo','Kai','Ute','Leo','Pia'].map(n=>n==='Ayşe'?'Aylin':n);
+const S=[];const scene=(a,z,f,cam=[a-.5,Math.min(z,a+8)])=>S.push({a,z,f,cam});
+/* 1. Everybody nods */
+const crowd=(t,nod,doubt)=>{for(let i=0;i<7;i++){const x=240+i*240,n=nod*Math.max(0,Math.sin(t*3.6+i*.25));const o={seed:i,sy:1-n*.07,sx:1+n*.04},y=930+n*16;creature(CAST[i],x,y,235,t,o);if(i%3)inn2(t,b(3),()=>creature(CAST[i],x,y,235,t,{...o,sad:i%3===1,wide:i%3===2?1:0}),0,.6);
+  if(doubt>0&&i%3!==0){const p=out(cl(doubt*1.6-i*.08));at(x+70,690+Math.sin(t*2+i)*8,0,p,p,()=>fat('?',0,0,110,{fill:LEMON,ex:.06}))}}};
+scene(0,b(2),t=>{bg(LAGOON,'#4fded5',t);head('Alles verstanden?',290,170,t,.25);inn2(t,1.1,()=>txt('Alle nicken.',W/2,440,64,{align:'center',w:800}));crowd(t,1,0)},[0,b(5)]);
+scene(b(2),b(5),t=>{bg(LAGOON,'#4fded5',t);head('Aber wer weiß es wirklich?',290,150,t,b(2)+.1);inn2(t,b(3,2),()=>txt('Und wer hat nur mitgenickt?',W/2,440,64,{align:'center',w:800}));crowd(t,1-io(pr(t,b(2),1.2)),pr(t,b(2,2),1.4))},[0,b(5)]);
+/* 2. Name */
+scene(b(5),b(8),t=>{bg(PINK,'#ff8dc5',t);const s=fit('BLURTZY',1240);fat('BLURTZY',W/2,520,s,{ex:.08,fill:[LEMON,LAGOON,TANG,LIME,MILK,BERRY,LEMON],fn:i=>{const p=out(pr(t,b(5)+i*.06,.7));return{s:p,y:(1-p)*90+Math.sin(t*1.8+i*.7)*6}}});
+  inn2(t,b(6),()=>{txt('Das Live-Quiz, das dir zeigt,',W/2,690,66,{align:'center',w:800});txt('was deine Gruppe wirklich weiß.',W/2,775,66,{align:'center',w:800})})});
+/* 3. Lobby */
+scene(b(8),b(11),t=>{bg(LEMON,'#ffec85',t);head('Code zeigen, Handys raus, los.',210,120,t,b(8)+.1);
+  fat('ZOBAL',W/2,500,260,{fill:[PINK,TANG,LAGOON,BERRY,LIME],ex:.07,fn:rise(t,b(8,2),.09)});
+  for(let i=0;i<8;i++){const a=b(9)+i*.24,p=out(pr(t,a,.7));if(p<=0)continue;const x=190+i*220;creature(CAST[i],x,mix(1150,840,p),185,t,{seed:i});inn2(t,a+.3,()=>txt(NAMES[i],x,880,36,{align:'center',w:800}),10,.4)}
+  inn2(t,b(9,2.5),()=>txt('Ohne App. Ohne Anmeldung.',W/2,985,56,{align:'center',w:800}))});
+/* 4. Question */
+const ANS=['Sydney','Melbourne','Canberra','Perth'],TINT=['#ffd3e8','#ffdcb5','#fff4b8','#d5daff'];
+scene(b(11),b(14),t=>{bg(BERRY,'#9ca7ff',t);head('Was ist die Hauptstadt von Australien?',250,112,t,b(11)+.1);
+  for(let i=0;i<4;i++)inn2(t,b(11,2.2)+i*.3,()=>{const x=W/2+(i%2?1:-1)*425,y=i<2?480:750;box(x-400,y-107,800,226,48,INK,7);box(x-400,y-115,800,226,48,TINT[i],7);toy(i,x-285,y-2,150);txt(ANS[i],x-170,y,76,{w:800})});
+  inn2(t,b(12,2),()=>txt('Alle antworten gleichzeitig am eigenen Handy.',W/2,985,54,{align:'center',w:800,fg:INK}))});
+/* 5. Tap or hold */
+function hand(x,y,p){at(x+(1-p)*60,y+(1-p)*40,-1.2,.95,.95,()=>{P('M-26 10Q-26-20 0-20 26-20 26 10V120Q70 112 100 150L120 270Q60 330-20 290L-70 200Q-84 150-50 150L-26 172Z',MILK,8);P('M-14 2Q0-10 14 2',0,4)})}
+scene(b(14),b(18),t=>{bg(TANG,'#ffae57',t);const h=t>=b(16),g=io(pr(t,b(16,.5),2.2)),press=h?io(pr(t,b(16),.5)):out(pr(t,b(14,3),.4))*(1-pr(t,b(15,1),.5));
+  at(1420,560,.03,1,1,()=>{box(-250,-460,500,920,70,INK,0);box(-230,-440,460,880,54,LAGOON,0);txt('Hauptstadt von Australien?',0,-372,32,{align:'center',w:800});
+    for(const i of[3,1,0,2]){const x=i%2?108:-108,y=i<2?-190:130,k=i===2?1+g*.28-press*.03*(1-g):1;at(x,y,0,k,k,()=>{box(-98,-145,196,290,38,TINT[i],7);toy(i,0,-32,128);txt(ANS[i],0,96,34,{align:'center',w:800})})}
+    hand(-62,165,press);box(-190,358,380,58,29,MILK,5);const q=cl(g*4);c.globalAlpha=cl(1-q*2);txt('Tippen: kein Risiko',0,388,32,{align:'center',w:800});c.globalAlpha=cl(q*2-1);txt('Halten: sicher',0,388,32,{align:'center',w:800});c.globalAlpha=1});
+  const L=(s,y,size,a,f)=>fat(s,110,y,Math.min(size,fit(s,960)),{fill:f,ex:.055,align:'left',fn:rise(t,a)});
+  L('Tippen heißt:',330,130,b(14)+.1,MILK);inn2(t,b(14,2),()=>txt('Ich glaube, das stimmt.',116,410,60,{w:800}));
+  if(h){L('Halten heißt:',660,130,b(16)+.05,LEMON);inn2(t,b(16,2),()=>{txt('Ich bin mir sicher.',116,740,60,{w:800});txt('Das bringt mehr Punkte, kostet aber, wenn’s falsch ist.',116,825,36,{w:700})})}});
+/* 6. Certainty bar: 24 people */
+const PARTS=[[4,SURE,'Richtig und sicher'],[7,TAPPED,'Richtig, ohne Risiko'],[11,WRONG,'Falsch'],[2,NONE,'Keine Antwort']];
+const note=(t,a)=>inn2(t,a,()=>txt('Beispieldaten',W-50,H-36,26,{align:'right',fg:SOFT}),0);
+scene(b(18),b(22),t=>{bg('#f5f4f7','#efedf3',t);head('Richtig ist nicht gleich sicher.',220,130,t,b(18)+.1,LEMON);
+  inn2(t,b(18,2),()=>{card(210,330,1500,520,24);txt('1',270,410,40,{fg:SOFT});txt('Was ist die Hauptstadt von Australien?',320,410,46,{w:800})});
+  let x=320,n=0;const w=1330;PARTS.forEach(([k,col,l],i)=>{const p=io(pr(t,b(19)+i*.55,.55)),ww=w*k/24;if(p>0){c.fillStyle=col;c.beginPath();c.roundRect(x,480,Math.max(0,ww*p-4),64,i===3?[0,10,10,0]:0);c.fill()}
+    x+=ww;inn2(t,b(19)+i*.55+.15,()=>{const lx=320+(i%2)*640,ly=630+(i>>1)*90;c.fillStyle=col;c.beginPath();c.roundRect(lx,ly-20,40,40,9);c.fill();txt(String(k),lx+62,ly+2,46,{w:900});txt(l,lx+142,ly+2,40)},14,.4)});
+  inn2(t,b(20,1.5),()=>txt('Du siehst nicht nur, wer richtig lag, sondern auch, wie sicher.',W/2,935,50,{align:'center',w:800}));note(t,b(18,2))});
+/* 7. What stands out */
+const F=[['11 haben „Sydney“ gewählt','So viele dieselbe falsche Antwort: Dahinter','kann ein Missverständnis stecken.','Frage 1'],['Richtig, aber unsicher','Die meisten lagen richtig, aber nur wenige','haben den Einsatz erhöht.','Frage 4'],['Das sitzt','Die meisten lagen richtig und waren sich','sicher. Darauf kannst du aufbauen.','Frage 2   Frage 5'],['Braucht vielleicht Unterstützung','Weniger als 40 % der Antworten','waren richtig.','Tom, Zoe']];
+scene(b(22),b(26),t=>{bg('#f5f4f7','#efedf3',t);head('Nach dem Spiel weißt du, was dran ist.',200,116,t,b(22)+.1,PINK);
+  F.forEach((f,i)=>inn2(t,b(22,2)+i*.95,()=>{const x=140+(i%2)*840,y=300+(i>>1)*330;card(x,y,800,290);txt(f[0],x+44,y+62,46,{w:900});txt(f[1],x+44,y+126,36);txt(f[2],x+44,y+174,36);txt(f[3],x+44,y+236,36,{w:800,fg:i===3?INK:SURE})}));note(t,b(22,2))});
+/* 8. Assistant */
+scene(b(26),b(30),t=>{bg(LIME,'#9bea6e',t);head('Und wie geht’s weiter?',210,130,t,b(26)+.1);
+  const q='Was sollte ich noch mal durchgehen?',k=Math.floor(q.length*pr(t,b(26,1.5),1.3));
+  inn2(t,b(26,1),()=>{box(560,300,1180,130,65,INK,0);txt(q.slice(0,k),630,367,52,{w:800,fg:MILK})});
+  inn2(t,b(27,1),()=>{card(180,490,1180,290,40);txt('Frage 1: Viele halten Sydney für die Hauptstadt.',240,570,44,{w:800});txt('Soll ich dazu ein Übungsquiz schreiben?',240,640,44);txt('Dein KI-Assistent, verbunden mit Blurtzy',240,718,32,{fg:SOFT})});
+  inn2(t,b(28,2),()=>txt('Oder nimm alles als CSV mit in deine Tabelle.',W/2,900,54,{align:'center',w:800}));note(t,b(27,1))});
+/* 9. End card */
+scene(b(30),99,t=>{bg(PINK,'#ff8dc5',t);const s=fit('BLURTZY',1000);fat('BLURTZY',W/2,390,s,{ex:.08,fill:[LEMON,LAGOON,TANG,LIME,MILK,BERRY,LEMON],fn:i=>{const p=out(pr(t,b(30)+i*.05,.7));return{s:p,y:(1-p)*80+Math.sin(t*1.8+i*.7)*5}}});
+  if(t>b(30,2))head('Sieh, was sitzt. Und was noch nicht.',570,104,t,b(30,2));
+  inn2(t,b(31,2),()=>{box(W/2-260,651,520,112,56,INK,0);box(W/2-260,640,520,112,56,LEMON,6);txt('blurtzy.com',W/2,698,62,{align:'center',w:900})});
+  for(let i=0;i<8;i++){const p=out(pr(t,b(30,2)+i*.09,.8));if(p>0)creature(CAST[i],190+i*220,mix(1330,1020,p),180,t,{seed:i})}});
+/* ---------- director: half-second crossfades that end on the downbeat, and one slow push per scene ---------- */
+const X=.5;
+// The scene is drawn unzoomed at double size; only the finished picture is zoomed, so letters cannot snap to pixels
+function paint(s,t,al){c=layer(0);s.f(t);c=main;const k=1+.025*pr(t,s.cam[0],s.cam[1]-s.cam[0]);c.globalAlpha=al;c.drawImage(LAY[0].canvas,W/2*(1-k),H/2*(1-k),W*k,H*k);c.globalAlpha=1}
+function draw(ms){const t=ms/1000,i=S.findIndex(s=>t<s.z),s=S[i],n=S[i+1];main.imageSmoothingQuality='low';paint(s,t,1);if(n&&t>s.z-X)paint(n,t,io(pr(t,s.z-X,X)));
+  requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>
