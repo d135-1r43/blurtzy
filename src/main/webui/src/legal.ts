@@ -96,7 +96,7 @@ export const LEGAL: Record<'imprint' | 'privacy', Record<Lang, LegalText>> = {
         },
         {
           title: 'Wer die Daten bekommt',
-          text: ['Server und E-Mail-Versand laufen bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland. Hetzner verarbeitet die Daten in meinem Auftrag. Abgesehen von KI-Assistenten, die du selbst verbindest, gebe ich keine Daten weiter, es sei denn, ich bin gesetzlich dazu verpflichtet.'],
+          text: ['Server und E-Mail-Versand laufen bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland. Hetzner verarbeitet die Daten in meinem Auftrag.', 'Die Datenbank wird täglich gesichert. Die letzten sieben Sicherungen liegen auf dem Server und bei der DigitalOcean, LLC, 105 Edgeview Drive, Suite 425, Broomfield, CO 80021, USA, die sie in meinem Auftrag in Frankfurt am Main speichert. Gelöschte Daten sind deshalb noch etwa sieben Tage in Sicherungen enthalten. Ein Zugriff aus den USA ist nicht ausgeschlossen; DigitalOcean ist nach eigenen Angaben nach dem EU-US-Datenschutzrahmen zertifiziert (Art. 45 DSGVO), ersatzweise gelten die Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO).', 'Abgesehen von KI-Assistenten, die du selbst verbindest, gebe ich keine Daten weiter, es sei denn, ich bin gesetzlich dazu verpflichtet.'],
         },
         {
           title: 'Deine Rechte',
@@ -152,7 +152,7 @@ export const LEGAL: Record<'imprint' | 'privacy', Record<Lang, LegalText>> = {
         },
         {
           title: 'Who receives the data',
-          text: ['The server and outgoing email are run by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany. Hetzner processes the data on my behalf. Apart from AI assistants you connect yourself, I pass on no data unless the law requires it.'],
+          text: ['The server and outgoing email are run by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany. Hetzner processes the data on my behalf.', 'The database is backed up daily. The last seven backups are kept on the server and with DigitalOcean, LLC, 105 Edgeview Drive, Suite 425, Broomfield, CO 80021, USA, which stores them in Frankfurt, Germany, on my behalf. Deleted data therefore remains in backups for about seven days. Access from the USA cannot be ruled out; DigitalOcean states that it is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR), and otherwise the standard contractual clauses of the European Commission apply (Art. 46 GDPR).', 'Apart from AI assistants you connect yourself, I pass on no data unless the law requires it.'],
         },
         {
           title: 'Your rights',

@@ -26,7 +26,7 @@ import jakarta.ws.rs.core.Response.Status;
 public class AgreementResource {
 
     /** The only text that can be agreed to right now. agreement.ts has the same constant, and the text. */
-    static final String VERSION = "1.0";
+    static final String VERSION = "1.1";
 
     /** {@code authorised} confirms that this person may sign for the school. */
     public record Signature(

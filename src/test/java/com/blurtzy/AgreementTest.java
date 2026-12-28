@@ -29,7 +29,7 @@ class AgreementTest {
     }
 
     private static Map<String, Object> signature() {
-        return new HashMap<>(Map.of("version", "1.0", "party", " Test School ", "address", "Street 1\n12345 Town", "name", "Kim",
+        return new HashMap<>(Map.of("version", "1.1", "party", " Test School ", "address", "Street 1\n12345 Town", "name", "Kim",
                 "position", "Head", "email", "kim@example.test", "authorised", true));
     }
 
@@ -74,6 +74,6 @@ class AgreementTest {
 
     @Test
     void theFrontendShowsTheSameVersion() throws Exception {
-        assertTrue(Files.readString(Path.of("src/main/webui/src/agreement.ts")).contains("export const VERSION = '1.0';"));
+        assertTrue(Files.readString(Path.of("src/main/webui/src/agreement.ts")).contains("export const VERSION = '1.1';"));
     }
 }

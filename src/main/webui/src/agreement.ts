@@ -8,7 +8,7 @@ import clauses from './avv-clauses.json';
  * People have agreed to this text, so do not change it after a release: raise VERSION here and in AgreementResource.java,
  * and keep the old text for those who agreed to it.
  */
-export const VERSION = '1.0';
+export const VERSION = '1.1';
 export const SOURCE = 'https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj?locale=de';
 
 export interface Clause { kind: 'section' | 'clause' | 'part' | 'text'; text: string; label?: string }
@@ -52,7 +52,7 @@ export const annexes = (a?: Agreement): Annex[] => [
       { title: 'Zwecke', text: 'Durchführung von Live-Quizzen und Auswertung der Ergebnisse für den Unterricht oder die Veranstaltung des Verantwortlichen. Eine Nutzung zu eigenen Zwecken des Auftragsverarbeiters, etwa für Werbung, findet nicht statt.' },
       {
         title: 'Dauer der Verarbeitung',
-        text: 'Solange das Konto besteht, zu dem dieser Vertrag geschlossen wurde. Auswertungen werden 12 Monate nach dem Spiel automatisch gelöscht, auf Wunsch früher. Der Vertrag endet mit der Löschung des Kontos. Dabei werden alle Daten des Kontos aus der Anwendung gelöscht; die Löschung bestätigt der Auftragsverarbeiter auf Anfrage.',
+        text: 'Solange das Konto besteht, zu dem dieser Vertrag geschlossen wurde. Auswertungen werden 12 Monate nach dem Spiel automatisch gelöscht, auf Wunsch früher. Der Vertrag endet mit der Löschung des Kontos. Dabei werden alle Daten des Kontos aus der Anwendung gelöscht; die Löschung bestätigt der Auftragsverarbeiter auf Anfrage. In den Sicherungen bleiben gelöschte Daten noch enthalten, bis diese überschrieben sind. Aufbewahrt werden jeweils die letzten sieben täglichen Sicherungen, in der Regel also sieben Tage.',
       },
       { title: 'Unterauftragsverarbeiter', text: 'Gegenstand, Art und Dauer der Verarbeitung durch Unterauftragsverarbeiter stehen in Anhang IV.' },
     ],
@@ -63,6 +63,7 @@ export const annexes = (a?: Agreement): Annex[] => [
       { title: 'Verschlüsselung und Schutz bei der Übermittlung', list: ['Die Anwendung ist nur verschlüsselt über HTTPS (TLS) erreichbar. Unverschlüsselte Aufrufe werden umgeleitet.', 'Passwörter werden nur als Hash mit Argon2id gespeichert.', 'Anmeldedaten liegen im Browser nur in einem verschlüsselten Cookie, auf das Skripte keinen Zugriff haben.'] },
       { title: 'Identifizierung und Autorisierung', list: ['Wer Quizze oder Auswertungen sehen will, muss sich anmelden. Passwörter brauchen mindestens 10 Zeichen, wiederholte Fehlversuche führen zu Wartezeiten.', 'Jede Datenbankabfrage zu Quizzen und Auswertungen ist auf das angemeldete Konto beschränkt. Es gibt keine Freigabe an andere Konten.', 'Die Geräte der Mitspielenden erhalten nur den eigenen Stand und die laufende Frage. Der Bildschirm der Spielleitung, der meist für alle sichtbar ist, erhält Spielnamen, Punkte und nach Ende der Antwortzeit auch die gewählten Antworten.'] },
       { title: 'Schutz des Servers', list: ['Datenbank und Verwaltungsoberfläche der Anmeldung sind aus dem Internet nicht erreichbar.', 'Anwendung und Anmeldung nutzen getrennte Datenbanken mit eigenen Zugangsdaten.', 'Die physische Sicherheit der Rechenzentren in Deutschland stellt der Unterauftragsverarbeiter sicher.'] },
+      { title: 'Verfügbarkeit und Wiederherstellung', list: ['Die Datenbank wird täglich gesichert. Die letzten sieben Sicherungen liegen auf dem Server und zusätzlich räumlich getrennt bei einem zweiten Anbieter in Frankfurt am Main (Anhang IV).', 'Die Sicherungen werden verschlüsselt übertragen. Die Sicherungsdateien selbst sind nicht zusätzlich verschlüsselt.'] },
       { title: 'Datenminimierung', list: ['Mitspielende brauchen kein Konto und keine E-Mail-Adresse, ein Fantasiename genügt.', 'Es gibt keine Werbung, kein Tracking, keine Analysedienste und keine Inhalte von Dritten.'] },
       { title: 'Begrenzte Speicherung, Löschung und Übertragbarkeit', list: ['Auswertungen werden nach 12 Monaten automatisch gelöscht.', 'Der Verantwortliche kann einzelne Auswertungen, Quizze und das ganze Konto jederzeit selbst löschen.', 'Auswertungen lassen sich als CSV-Datei herunterladen.'] },
       { title: 'Überprüfung', list: ['Automatische Tests prüfen vor jeder Veröffentlichung unter anderem die Trennung der Konten und das Löschen.', 'Der Quelltext ist öffentlich und kann vom Verantwortlichen geprüft werden: https://github.com/d135-1r43/blurtzy'] },
@@ -73,6 +74,7 @@ export const annexes = (a?: Agreement): Annex[] => [
     title: 'Anhang IV – Liste der Unterauftragsverarbeiter',
     parts: [
       { title: 'Hetzner Online GmbH', text: 'Industriestr. 25, 91710 Gunzenhausen, Deutschland\nGegenstand und Art: Betrieb des Servers mit Anwendung und Datenbank in einem Rechenzentrum in Deutschland, Versand von E-Mails zur Bestätigung des Kontos und zum Zurücksetzen des Passworts\nDauer: solange dieser Vertrag besteht' },
+      { title: 'DigitalOcean, LLC', text: '105 Edgeview Drive, Suite 425, Broomfield, CO 80021, USA\nGegenstand und Art: Speicherung der täglichen Sicherungen der Datenbank im Objektspeicher am Standort Frankfurt am Main (FRA1)\nDauer: jeweils die letzten sieben täglichen Sicherungen\nÜbermittlung in ein Drittland: Speicherort ist Deutschland, ein Zugriff aus den USA ist aber nicht ausgeschlossen. Der Verantwortliche weist diese Verarbeitung an. Grundlage ist nach Angaben des Anbieters seine Zertifizierung nach dem EU-US-Datenschutzrahmen (Art. 45 DSGVO), ersatzweise die Standardvertragsklauseln nach dem Durchführungsbeschluss (EU) 2021/914 (Art. 46 DSGVO).' },
     ],
   },
 ];
