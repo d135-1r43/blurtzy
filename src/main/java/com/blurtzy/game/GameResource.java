@@ -56,7 +56,8 @@ public class GameResource {
         if (!quiz.ready()) {
             throw new ClientErrorException("This quiz still has incomplete questions", Status.CONFLICT);
         }
-        Game game = games.open(quiz.displayTitle(Wording.of(headers)), quiz.questions.stream().map(Question::tidy).toList());
+        Game game = games.open(quiz.owner, quiz.id, quiz.displayTitle(Wording.of(headers)),
+                quiz.questions.stream().map(Question::tidy).toList());
         return new Opened(game.code, game.hostKey, joinBase(uri));
     }
 

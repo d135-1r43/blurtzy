@@ -28,6 +28,7 @@ export function MainBar() {
     <>
       <nav className="mainnav" aria-label={t.nav.main}>
         <NavLink to="/quizzes">{t.nav.quizzes}</NavLink>
+        <NavLink to="/results">{t.nav.results}</NavLink>
         <NavLink to="/assistants">{t.nav.assistants}</NavLink>
       </nav>
       <div className="account">

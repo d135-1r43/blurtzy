@@ -151,7 +151,12 @@ export default function Host() {
           <Splatter amount={70} />
           <h1 className={long(state.title, 28)}>{state.title}</h1>
           <Podium players={state.players!} />
-          {bar(<Link className="btn big" to="/quizzes">{t.again}</Link>)}
+          {bar(
+            <>
+              <Link className="btn quiet" to="/quizzes">{t.again}</Link>
+              <Link className="btn big" to={`/results/${state.resultId}`}>{t.results}</Link>
+            </>,
+          )}
         </Stage>
       );
   } };

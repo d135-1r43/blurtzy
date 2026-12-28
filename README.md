@@ -14,7 +14,9 @@ A right answer is worth 400 to 1,000 points depending on speed. Streaks add a fi
 earlier right answer in a row, up to 500. The final question doubles everything. Scores never go below zero.
 
 Hosts create an account and keep as many private quizzes as they like. Players need no account, just the room code.
-AI assistants can write and edit quizzes too, through [MCP](#ai-assistants-mcp).
+AI assistants can write and edit quizzes and read the results too, through [MCP](#ai-assistants-mcp).
+
+After a game the host gets [results](#results) to learn from: what stands out, the least certain questions, and who got what right.
 
 The app speaks English and German. It follows the browser's language until somebody picks one in the menu on the
 start page, the join page or above the quiz list; the browser remembers that choice. Everyone in a room sees their own language.
@@ -61,6 +63,21 @@ You can also open `/play/CODE?seat=2` in another tab; each `seat` value is a sep
 | `blurtzy.public-url` | Address shown in the lobby. `compose.yml` sets it from `PUBLIC_URL` |
 | `blurtzy.get-ready-ms` | How long a question shows before answers open |
 
+## Results
+
+The podium links to the results, and `/results` lists all games of the account. Each quiz links to its own games. Everything is saved after every question, so a game
+that ends early is kept too.
+
+- **What stands out:** questions to teach again, common wrong answers, people who were sure but wrong, right but unsure, what is well
+  understood, and who may need support. The exact limits are in `Report.java`.
+- **Questions, least certain first.** Holding an answer raises the stake, which people mostly do when they feel sure. Certainty
+  counts a right answer with a raised stake fully, one without half, and a wrong or missing one not at all.
+  Late in a game a raised stake can also be a gamble.
+- **Ranking** of everyone, with each of their answers.
+- **CSV:** one file with a row per person, one with a row per answer. German ones use semicolons and decimal commas.
+
+Results hold the names players typed in. They stay until the host deletes them; deleting the quiz does not delete its results.
+
 ## AI assistants (MCP)
 
 Blurtzy is an MCP server at `/mcp` (Streamable HTTP). People add that address to their assistant and log in with their
@@ -71,6 +88,11 @@ Blurtzy account; the page `/assistants` in the app walks them through it.
 | `list_quizzes`, `get_quiz` | Read |
 | `create_quiz`, `update_quiz`, `copy_quiz`, `delete_quiz` | Change whole quizzes |
 | `add_questions`, `update_question`, `delete_question` | Change single questions |
+| `list_results`, `get_result` | Read how games went: insights, figures per question, ranking |
+| `get_question_answers` | Who answered what to one question |
+
+Ask for example "How did my last Blurtzy game go, and what should I go over again?" The app has more examples on `/assistants` and
+below every result.
 
 - **Works with** Claude (web, desktop, Claude Code) and VS Code. Keycloak accepts assistants by the domain of their
   [client ID](https://www.keycloak.org/securing-apps/mcp-authz-server); the lists are under `clientProfiles` and
@@ -105,7 +127,7 @@ That starts Caddy (automatic HTTPS), the app, Keycloak and Postgres. Only Caddy 
   `ssh -L 8180:localhost:8180 your-server`, then go to <http://localhost:8180/auth/admin>, user `admin`.
 - **Later changes:** `PUBLIC_URL`, `OIDC_CLIENT_SECRET` and the mail settings are copied into Keycloak when it first
   starts. After that, change them in the admin console too.
-- **Backup:** `docker compose exec postgres pg_dumpall -U postgres > backup.sql` contains all accounts and quizzes.
+- **Backup:** `docker compose exec postgres pg_dumpall -U postgres > backup.sql` contains all accounts, quizzes and results.
 - **Version:** `BLURTZY_VERSION` in `.env` picks the image from `ghcr.io/d135-1r43/blurtzy` (amd64 and arm64).
 - **Update:** `git pull && docker compose pull && docker compose up -d`. Running games end when the app restarts.
 - **Behind Coolify:** `compose.coolify.yml` leaves HTTPS to Coolify's proxy; its header lists the settings it needs.
@@ -133,6 +155,8 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
   lobby → get ready → answering → reveal → scoreboard → podium. The server owns time and score, and
   right answers are not sent to anyone before the reveal. Only the big screen learns who picked what, and only then.
 - **`com.blurtzy.quiz`** stores quizzes in Postgres; Flyway creates the tables.
+- **`com.blurtzy.result`** stores played games with their own copy of the questions. `Report` works out all figures, so the
+  dashboard, the CSV files and the AI assistants never disagree.
 - **`com.blurtzy.account`** connects sign-in and data. Every user is their own tenant: `OwnerResolver` gives Hibernate
   the Keycloak user id, and Hibernate adds it to every quiz query. Resource code can't forget the check.
 - **`com.blurtzy.mcp`** has the tools for AI assistants. They call the same code as the REST API, so the same rules apply.
@@ -148,6 +172,8 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 | `GET /api/auth/logout` | Sign out of Blurtzy and Keycloak |
 | `GET /api/me` | Who is signed in |
 | `GET/POST /api/quizzes`, `GET/PUT/DELETE /api/quizzes/{id}`, `POST /api/quizzes/{id}/copy` | The signed-in user's quizzes |
+| `GET /api/results`, `GET/DELETE /api/results/{id}` | The games the signed-in user has hosted |
+| `GET /api/results/{id}/ranking.csv`, `/answers.csv`, `?lang=de` | The same as CSV |
 | `/mcp` | MCP server, needs an access token from Keycloak |
 | `GET /.well-known/oauth-protected-resource/mcp` | Tells assistants where to sign in |
 | `POST /api/games` | Open a room for one of your quizzes, returns its code and host key |
@@ -160,7 +186,7 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 - Editor shortcuts: Cmd/Ctrl+Enter starts the next question, Alt+Up/Down switches question, Alt+Shift+Up/Down moves
   it, Alt+1 to 4 marks an answer right. Enter walks through the fields.
 - API calls without a session answer 499, which is how Quarkus tells JavaScript to sign in again.
-- Rooms live in memory: a restart ends running games, and the app runs as a single instance.
+- Rooms live in memory: a restart ends running games (their results so far are kept), and the app runs as a single instance.
 - There is no rate limiting yet, apart from Keycloak's own protection against password guessing.
 
 Guides: [WebSockets Next](https://quarkus.io/guides/websockets-next-reference),

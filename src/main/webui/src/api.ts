@@ -17,6 +17,8 @@ export interface RoomState {
   remainingMs: number; totalMs: number; index: number; total: number; doublePoints: boolean; playerCount: number;
   question?: { text: string; answers?: string[]; correct?: number[]; fact?: string | null };
   players?: Player[]; answered?: number; counts?: number[]; debug?: boolean; me?: Me;
+  /** Host only, on the podium: where to find the results. */
+  resultId?: string;
   /** Local clock time at which the phase ends; added on arrival so device clocks don't matter. */
   endsAt: number;
 }
@@ -26,6 +28,25 @@ export interface QuizSummary { id: number; title: string; questionCount: number;
 export interface Question { text: string; answers: string[]; correct: number[]; seconds: number; fact: string | null }
 export interface Draft { title: string; questions: Question[]; version?: number }
 export interface Quiz extends Required<Draft> { id: number; updatedAt: string }
+
+export interface ResultSummary {
+  id: string; quizId: number; title: string; startedAt: string; total: number; asked: number; playerCount: number; rightPercent: number;
+}
+export interface GivenAnswer { choice: number | null; power: number; ms: number; right: boolean; gain: number }
+export interface QuestionStats {
+  number: number; text: string; answers: string[]; correct: number[]; counts: number[];
+  right: number; rightRaised: number; wrong: number; wrongRaised: number; unanswered: number;
+  rightPercent: number; /** Null if nobody answered. */ certainty: number | null; averageSeconds: number | null;
+}
+export type InsightKind = 'RETEACH' | 'MISCONCEPTION' | 'OVERCONFIDENT' | 'SHAKY' | 'SOLID' | 'SUPPORT' | 'QUIET';
+export interface Insight { kind: InsightKind; questions: number[]; people: string[]; answer: string | null; count: number | null }
+/** Mirrors Report.java, which explains the figures. */
+export interface Report {
+  id: string; quizId: number; title: string; startedAt: string; asked: number; total: number; rightPercent: number;
+  /** An answer is null if the person had not joined yet. */
+  ranking: { rank: number; name: string; score: number; right: number; wrong: number; unanswered: number; rightPercent: number; answers: (GivenAnswer | null)[] }[];
+  questions: QuestionStats[]; insights: Insight[];
+}
 
 /** Keycloak shows its pages in the language chosen here. */
 export const loginUrl = () => `/api/auth/login?ui_locales=${language()}`;
@@ -57,9 +78,15 @@ export const api = {
   save: (id: string, draft: Draft) => call<Quiz>('PUT', `/quizzes/${id}`, draft),
   copy: (id: number) => call<Quiz>('POST', `/quizzes/${id}/copy`),
   remove: (id: number) => call<void>('DELETE', `/quizzes/${id}`),
+  results: () => call<ResultSummary[]>('GET', '/results'),
+  result: (id: string) => call<Report>('GET', `/results/${encodeURIComponent(id)}`),
+  removeResult: (id: string) => call<void>('DELETE', `/results/${id}`),
   open: (quizId: number) => call<{ code: string; hostKey: string; joinBase: string }>('POST', '/games', { quizId }),
   exists: (code: string) => call<{ exists: boolean }>('GET', `/games/${encodeURIComponent(code)}`),
 };
+
+/** The page with the games of one quiz. */
+export const resultsOf = (quizId: number | string) => `/results?quiz=${quizId}`;
 
 /** Opens a room for a quiz and returns the address of its big screen. */
 export async function openRoom(quizId: number) {

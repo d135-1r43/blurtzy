@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, ApiError, loginUrl, openRoom, type Question } from '../api';
+import { api, ApiError, loginUrl, openRoom, resultsOf, type Question } from '../api';
 import { useLanguage } from '../i18n';
 import { blankQuestion, MAX_QUESTIONS, missing, TIMES } from '../quiz';
 import { Desk } from '../ui/Desk';
@@ -85,7 +85,7 @@ function useAutosave(id: string) {
 export default function Editor() {
   const id = useParams().id!;
   const go = useNavigate();
-  const { t: { editor: t, instruments, questionOf, quizzes } } = useLanguage();
+  const { t: { editor: t, instruments, questionOf, quizzes, nav } } = useLanguage();
   const KEYS = keysFor(t.keys);
   const [work, setWork] = useState<Work | null>(null);
   const [current, setCurrent] = useState(0);
@@ -206,19 +206,20 @@ export default function Editor() {
       setProblem(t.notOpened);
     }
   }
-  async function leave() {
-    if (await settled()) go('/quizzes');
+  async function leave(to: string) {
+    if (await settled()) go(to);
     else setProblem(t.unsavedLeave);
   }
 
   return (
     <Desk bar={
       <>
-        <button type="button" onClick={leave}>{t.all}</button>
+        <button type="button" onClick={() => leave('/quizzes')}>{t.all}</button>
         <input className="titlebox" aria-label={t.title} placeholder={quizzes.untitled} maxLength={80} value={work.title} onChange={(e) => update({ ...work, title: e.target.value })} />
         <span className={`status ${status}`} role="status">
           {t.status[status]}
         </span>
+        <button type="button" onClick={() => leave(resultsOf(id))}>{nav.results}</button>
         <button type="button" className="primary" onClick={host}>{t.host}</button>
       </>
     }>

@@ -17,6 +17,13 @@ public class OwnerResolver implements TenantResolver {
     @Inject
     SecurityIdentity identity;
 
+    private String actingOwner;
+
+    /** For work that belongs to someone but does not come from their browser. Lasts until the current request context ends. */
+    public void actAs(String owner) {
+        actingOwner = owner;
+    }
+
     @Override
     public String getDefaultTenantId() {
         return NOBODY;
@@ -24,6 +31,9 @@ public class OwnerResolver implements TenantResolver {
 
     @Override
     public String resolveTenantId() {
+        if (actingOwner != null) {
+            return actingOwner;
+        }
         return identity.isAnonymous() ? NOBODY : identity.getPrincipal().getName();
     }
 }

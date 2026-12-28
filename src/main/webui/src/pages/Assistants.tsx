@@ -1,30 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { playMusic } from '../audio';
 import { useLanguage } from '../i18n';
 import { Desk, MainBar } from '../ui/Desk';
+import { Snippet } from '../ui/Snippet';
 
 const ADDRESS = `${location.origin}/mcp`;
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-
-/** Something to paste elsewhere, with a button that copies it. */
-function Snippet({ text, label }: { text: string; label: string }) {
-  const { t: { assistants: t } } = useLanguage();
-  const [note, setNote] = useState('');
-  const copy = () => navigator.clipboard.writeText(text).then(() => setNote(t.copied), () => setNote(t.copyFailed));
-  useEffect(() => {
-    if (!note) return;
-    const timer = setTimeout(() => setNote(''), 2500);
-    return () => clearTimeout(timer);
-  }, [note]);
-  return (
-    <div className="snippet">
-      <code>{text}</code>
-      <button type="button" aria-label={label} onClick={copy}>{t.copy}</button>
-      <span className="hint" role="status">{note}</span>
-    </div>
-  );
-}
 
 export default function Assistants() {
   const { t: { assistants: t } } = useLanguage();
@@ -58,7 +40,10 @@ export default function Assistants() {
 
         <h2>{t.tryIt}</h2>
         <p>{t.tryText}</p>
+        <h3>{t.aboutQuizzes}</h3>
         <ul>{t.examples.map((x) => <li key={x}>{x}</li>)}</ul>
+        <h3>{t.aboutResults}</h3>
+        <ul>{t.resultExamples.map((x) => <li key={x}>{x}</li>)}</ul>
         <p>{t.result[0]}<Link to="/quizzes">{t.result[1]}</Link>{t.result[2]}</p>
 
         <h2>{t.goodToKnow}</h2>

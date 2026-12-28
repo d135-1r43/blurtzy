@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, ApiError, loginUrl, openRoom, type QuizSummary } from '../api';
+import { api, ApiError, loginUrl, openRoom, resultsOf, type QuizSummary } from '../api';
 import { playMusic } from '../audio';
 import { useLanguage } from '../i18n';
 import { blankQuestion } from '../quiz';
@@ -67,6 +67,7 @@ export default function Quizzes() {
                     <td data-label={t.questions}>{q.questionCount}{!q.ready && <span className="tag">{t.incomplete}</span>}</td>
                     <td>{when(q.updatedAt)}</td>
                     <td className="rowactions">
+                      <Link className="button" to={resultsOf(q.id)} aria-label={t.named.results(title)}>{nav.results}</Link>
                       <button type="button" aria-label={t.named.duplicate(title)} onClick={() => attempt(t.failed.duplicate, async () => { await api.copy(q.id); await load(); })}>{t.duplicate}</button>
                       <button type="button" aria-label={t.named.remove(title)} onClick={() => setDoomed(q)}>{t.remove}</button>
                       <button type="button" className="primary" disabled={!q.ready} title={q.ready ? undefined : t.finishFirst} aria-label={t.named.host(title)}

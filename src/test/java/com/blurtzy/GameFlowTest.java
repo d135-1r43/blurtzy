@@ -148,7 +148,31 @@ class GameFlowTest {
         assertTrue(last.getBoolean("right"));
         assertEquals(2, last.getInteger("streak"));
         host.send(msg("next"));
-        assertNotNull(host.phase("PODIUM").getJsonArray("players"));
+        JsonObject podium = host.phase("PODIUM");
+        assertNotNull(podium.getJsonArray("players"));
+
+        JsonObject report = result(podium.getString("resultId"), 2);
+        assertEquals("Flow", report.getString("title"));
+        assertEquals(50, report.getInteger("rightPercent"));
+        JsonObject first = report.getJsonArray("ranking").getJsonObject(0);
+        assertEquals("Ada", first.getString("name"));
+        assertEquals(2, first.getInteger("right"));
+        JsonObject second = report.getJsonArray("ranking").getJsonObject(1);
+        assertEquals(1, second.getInteger("wrong"));
+        assertEquals(1, second.getInteger("unanswered"));
+        given().auth().preemptive().basic("bob", "bob").get("/api/results/" + podium.getString("resultId")).then().statusCode(404);
+    }
+
+    /** Results are written in the background, so they can take a moment. */
+    private static JsonObject result(String id, int asked) throws InterruptedException {
+        for (int i = 0; i < 50; i++) {
+            var response = given().auth().preemptive().basic("alice", "alice").get("/api/results/" + id);
+            if (response.statusCode() == 200 && response.path("asked").equals(asked)) {
+                return new JsonObject(response.asString());
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("The result was never stored");
     }
 
     @Test

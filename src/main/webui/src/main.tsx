@@ -12,6 +12,8 @@ import Host from './pages/Host';
 import Join from './pages/Join';
 import Play from './pages/Play';
 import Quizzes from './pages/Quizzes';
+import Report from './pages/Report';
+import Results from './pages/Results';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -22,6 +24,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/join" element={<Join />} />
         <Route path="/quizzes" element={<Quizzes />} />
         <Route path="/quizzes/:id" element={<Editor />} />
+        <Route path="/results" element={<Results />} />
+        <Route path="/results/:id" element={<Report />} />
         <Route path="/assistants" element={<Assistants />} />
         <Route path="*" element={<Home />} />
       </Routes>

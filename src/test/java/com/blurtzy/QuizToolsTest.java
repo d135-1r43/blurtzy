@@ -93,7 +93,8 @@ class QuizToolsTest {
             Set<String> names = new HashSet<>();
             page.tools().forEach(tool -> names.add(tool.name()));
             assertEquals(Set.of("list_quizzes", "get_quiz", "create_quiz", "update_quiz", "copy_quiz", "delete_quiz",
-                    "add_questions", "update_question", "delete_question"), names);
+                    "add_questions", "update_question", "delete_question",
+                    "list_results", "get_result", "get_question_answers"), names);
         }).thenAssertResults();
     }
 

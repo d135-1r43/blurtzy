@@ -1,5 +1,6 @@
 package com.blurtzy.game;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -9,10 +10,12 @@ import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import org.jboss.logging.Logger;
 
 import com.blurtzy.quiz.Question;
+import com.blurtzy.result.ResultStore.Played;
 
 import io.quarkus.websockets.next.WebSocketConnection;
 
@@ -30,8 +33,13 @@ public class Game {
 
     final String code;
     final String hostKey = UUID.randomUUID().toString();
+    private final UUID resultId = UUID.randomUUID();
+    private final String owner;
+    private final Long quizId;
     private final String title;
     private final List<Question> questions;
+    private final Consumer<Played> recorder;
+    private Instant startedAt;
     private final long getReadyMs;
     private final boolean debug;
     private final ScheduledExecutorService timer;
@@ -46,9 +54,13 @@ public class Game {
     private int epoch;
     private long lastActivity = System.nanoTime();
 
-    Game(String code, String title, List<Question> questions, long getReadyMs, boolean debug,
-            ScheduledExecutorService timer) {
+    /** @param recorder gets the whole game so far after every question; must not block */
+    Game(String code, String owner, Long quizId, String title, List<Question> questions, long getReadyMs, boolean debug,
+            ScheduledExecutorService timer, Consumer<Played> recorder) {
         this.code = code;
+        this.owner = owner;
+        this.quizId = quizId;
+        this.recorder = recorder;
         this.title = title;
         this.questions = List.copyOf(questions);
         this.getReadyMs = getReadyMs;
@@ -255,6 +267,9 @@ public class Game {
     }
 
     private void startQuestion() {
+        if (startedAt == null) {
+            startedAt = Instant.now();
+        }
         index++;
         players.values().forEach(Player::clearRound);
         enter(Phase.GET_READY, getReadyMs, this::openAnswers);
@@ -275,9 +290,17 @@ public class Game {
                 p.gain = p.score - before;
             }
             p.streak = p.right ? p.streak + 1 : 0;
+            p.remember(index, phaseMs);
         }
         rank();
+        record();
         enter(Phase.REVEAL, 0, null);
+    }
+
+    /** After every question, so that a game the host stops early is kept too. */
+    private void record() {
+        recorder.accept(new Played(resultId, owner, quizId, title, startedAt, questions.size(), questions.subList(0, index + 1),
+                players.values().stream().map(Player::participant).toList()));
     }
 
     private void revealIfEveryoneAnswered() {
@@ -392,6 +415,9 @@ public class Game {
         Map<String, Object> s = common();
         s.put("role", "host");
         s.put("debug", debug);
+        if (phase == Phase.PODIUM) {
+            s.put("resultId", resultId);
+        }
         s.put("players", ranked().stream().map(p -> {
             Map<String, Object> v = publicView(p);
             // Who picked what stays secret until the reveal.
