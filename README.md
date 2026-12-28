@@ -38,8 +38,8 @@ This also starts Postgres and Keycloak from `compose-devservices.yml`. Open <htt
 `dev` with the password `blurtzy-dev`, or register (any address works, no mail is sent). Phones must be on the same network; the lobby shows
 this computer's LAN address. Host from `localhost`: the login only accepts that address in development.
 
-The `dev` account always has a **Sample quiz**, from `src/main/resources/db/dev/`. If you delete it, it is back after the
-next start; your edits to it stay. If it is missing, your `.dev-db/` is older than this feature.
+The `dev` account always has a **Sample quiz** and the results of two games, from `src/main/resources/db/dev/`. If you delete
+them, they are back after the next start; your edits to the quiz stay. If they are missing, your `.dev-db/` is older than this feature.
 
 Development data lives in `.dev-db/`; delete that folder to start over. Keycloak's admin console is at
 <http://localhost:8180/auth/admin> (admin / admin).
@@ -76,7 +76,18 @@ that ends early is kept too.
 - **Ranking** of everyone, with each of their answers.
 - **CSV:** one file with a row per person, one with a row per answer. German ones use semicolons and decimal commas.
 
-Results hold the names players typed in. They stay until the host deletes them; deleting the quiz does not delete its results.
+Results hold the names players typed in. They are deleted 12 months after the game (`Retention.java`, every night), or earlier by the
+host; deleting the quiz does not delete its results.
+
+## Deleting an account
+
+A click on the username opens `/account`, where people can delete their account with all quizzes and results. Open rooms close.
+Blurtzy removes the account in Keycloak through its admin API, for which the client `blurtzy` has the role `manage-users`. If Keycloak
+refuses, nothing is deleted.
+
+**Installed before this existed?** Keycloak only reads the realm file once. After the update, run
+`docker compose exec -T keycloak bash -s < deploy/enable-account-deletion.sh`. In development, use
+`docker exec -i blurtzy-dev-keycloak-1 bash -s < deploy/enable-account-deletion.sh`.
 
 ## Legal pages
 
@@ -154,7 +165,7 @@ This sets the version, tags `vX.Y.Z`, moves on to the next snapshot and pushes. 
 image as `X.Y.Z`, `X.Y` and `X`, and create the GitHub release. Stop dev mode first, because this runs `clean`.
 
 Every push to `main` publishes `latest`. Nothing is published unless the tests pass and the whole Compose stack
-starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smoke.py`).
+starts, registers two accounts, keeps their quizzes apart and deletes one (`.github/smoke/smoke.py`).
 
 ## How it's built
 
@@ -178,6 +189,7 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 | `GET /api/auth/login`, `?prompt=create` | Sign in, or register |
 | `GET /api/auth/logout` | Sign out of Blurtzy and Keycloak |
 | `GET /api/me` | Who is signed in |
+| `DELETE /api/me` | Delete the account with all quizzes and results |
 | `GET/POST /api/quizzes`, `GET/PUT/DELETE /api/quizzes/{id}`, `POST /api/quizzes/{id}/copy` | The signed-in user's quizzes |
 | `GET /api/results`, `GET/DELETE /api/results/{id}` | The games the signed-in user has hosted |
 | `GET /api/results/{id}/ranking.csv`, `/answers.csv`, `?lang=de` | The same as CSV |
@@ -196,7 +208,9 @@ starts, registers two accounts and keeps their quizzes apart (`.github/smoke/smo
 - Rooms live in memory: a restart ends running games (their results so far are kept), and the app runs as a single instance.
 - There is no rate limiting yet, apart from Keycloak's own protection against password guessing.
 
-Guides: [WebSockets Next](https://quarkus.io/guides/websockets-next-reference),
+Guides: [Scheduler](https://quarkus.io/guides/scheduler),
+[Keycloak Admin Client](https://quarkus.io/guides/security-keycloak-admin-client),
+[WebSockets Next](https://quarkus.io/guides/websockets-next-reference),
 [REST](https://quarkus.io/guides/rest),
 [Panache](https://quarkus.io/guides/hibernate-orm-panache),
 [OpenID Connect](https://quarkus.io/guides/security-oidc-code-flow-authentication),

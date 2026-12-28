@@ -38,13 +38,19 @@ class Visitor:
         return status, json.loads(text) if status < 300 and text else None
 
     def register(self):
-        name, password = "u" + secrets.token_hex(4), secrets.token_hex(10)
+        name, password = self.name, self.password = "u" + secrets.token_hex(4), secrets.token_hex(10)
         _, page, url = self.open("/api/auth/login?prompt=create")
         action = html.unescape(re.search(r'<form[^>]*action="([^"]+)"', page).group(1))
         form = {"username": name, "email": name + "@example.test", "password": password, "password-confirm": password}
         _, _, landed = self.open(urllib.parse.urljoin(url, action), "POST", urllib.parse.urlencode(form).encode())
         check("registering leads to the quizzes", landed, BASE + "/quizzes")
         check("the session belongs to the new user", self.api("GET", "/me"), (200, {"username": name}))
+
+    def login(self):
+        _, page, url = self.open("/api/auth/login")
+        action = html.unescape(re.search(r'<form[^>]*action="([^"]+)"', page).group(1))
+        form = {"username": self.name, "password": self.password}
+        return self.open(urllib.parse.urljoin(url, action), "POST", urllib.parse.urlencode(form).encode())
 
 
 def check(what, got, wanted):
@@ -84,5 +90,11 @@ check("nobody else can delete it", bob.api("DELETE", path)[0], 404)
 status, room = alice.api("POST", "/games", {"quizId": quiz["id"]})
 check("a room opens", (status, room["joinBase"]), (201, BASE))
 check("players find it without an account", visitor.api("GET", "/games/" + room["code"]), (200, {"exists": True}))
+check("bob has a quiz too", bob.api("POST", "/quizzes", QUIZ)[0], 201)
+check("bob deletes his account", bob.api("DELETE", "/me")[0], 204)
+check("logging out then leads home", bob.open("/api/auth/logout")[2].split("?")[0], BASE + "/")
+check("his session is over", bob.api("GET", "/me")[0], 499)
+check("his login no longer works", "kc-form-login" in bob.login()[1], True)
+check("alice keeps her quiz", len(alice.api("GET", "/quizzes")[1]), 1)
 alice.open("/api/auth/logout")
 check("logging out ends the session", alice.api("GET", "/me")[0], 499)

@@ -52,6 +52,7 @@ public class Game {
     private long phaseMs;
     /** Bumped on every phase change so that a stale timer can't fire into the next phase. */
     private int epoch;
+    private boolean ended;
     private long lastActivity = System.nanoTime();
 
     /** @param recorder gets the whole game so far after every question; must not block */
@@ -72,10 +73,24 @@ public class Game {
         return System.nanoTime() - lastActivity > nanos;
     }
 
+    /** Stops the game for good and sends everyone out. It stores nothing from then on. */
+    synchronized boolean endIfOwnedBy(String someone) {
+        if (!owner.equals(someone)) {
+            return false;
+        }
+        ended = true;
+        epoch++;
+        if (host != null) {
+            error(host, "no-room", "This room is closed.");
+        }
+        players.values().stream().filter(p -> p.connection != null).forEach(p -> error(p.connection, "no-room", "This room is closed."));
+        return true;
+    }
+
     // ---- messages ----
 
     synchronized void handle(WebSocketConnection from, ClientMessage m) {
-        if (m == null || m.t() == null) {
+        if (ended || m == null || m.t() == null) {
             return;
         }
         lastActivity = System.nanoTime();
@@ -105,6 +120,9 @@ public class Game {
     }
 
     synchronized void closed(WebSocketConnection connection) {
+        if (ended) {
+            return;
+        }
         if (isHost(connection)) {
             host = null;
             return;

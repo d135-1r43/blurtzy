@@ -37,7 +37,7 @@ export function MainBar() {
         <LanguageSelect />
         {username && (
           <>
-            <span title={username}>{username}</span>
+            <Link className="who" to="/account" title={t.nav.account}>{username}</Link>
             <a href={LOGOUT} onClick={() => localStorage.removeItem('blurtzy.signedIn')}>{t.nav.logOut}</a>
           </>
         )}

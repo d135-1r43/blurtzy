@@ -5,6 +5,7 @@ import './desk.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Account from './pages/Account';
 import Assistants from './pages/Assistants';
 import Editor from './pages/Editor';
 import Home from './pages/Home';
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/quizzes/:id" element={<Editor />} />
         <Route path="/results" element={<Results />} />
         <Route path="/results/:id" element={<Report />} />
+        <Route path="/account" element={<Account />} />
         <Route path="/assistants" element={<Assistants />} />
         {SHOW_LEGAL && <Route path="/impressum" element={<Legal page="imprint" />} />}
         {SHOW_LEGAL && <Route path="/datenschutz" element={<Legal page="privacy" />} />}

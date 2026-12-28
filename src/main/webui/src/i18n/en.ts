@@ -3,7 +3,7 @@ import type { InsightKind } from '../api';
 /** Every text of the app. `de.ts` has the same shape, which the compiler checks. */
 export const en = {
   language: { label: 'Language', auto: 'Automatic' },
-  nav: { main: 'Main', quizzes: 'Quizzes', results: 'Results', assistants: 'AI assistants', logIn: 'Log in', logOut: 'Log out' },
+  nav: { main: 'Main', quizzes: 'Quizzes', results: 'Results', assistants: 'AI assistants', account: 'Your account', logIn: 'Log in', logOut: 'Log out' },
   legal: { label: 'Legal', imprint: 'Legal notice', privacy: 'Privacy' },
   sound: { on: 'Sound is on', off: 'Sound is off' },
 
@@ -211,8 +211,22 @@ export const en = {
     markRight: 'Mark answer right',
   },
 
+  account: {
+    title: 'Your account',
+    signedInAs: 'Signed in as',
+    remove: 'Delete account',
+    removeText: 'This deletes your account, all your quizzes and all results of your games. Rooms that are open right now close.',
+    sure: 'Delete your account?',
+    sureText: 'Your quizzes and results go with it. This can’t be undone.',
+    typeName: (name: string) => `Type your username ${name} to confirm`,
+    keep: 'Keep account',
+    confirm: 'Delete everything',
+    failed: { load: 'Your account did not load. Check your connection and reload the page.', remove: 'Your account was not deleted, and nothing is lost. Please try again later.' },
+  },
+
   results: {
     none: 'No results yet',
+    keeping: 'Results are deleted automatically 12 months after the game. Download the ones you want to keep.',
     noneOfQuiz: 'No results for this quiz yet',
     onlyOne: 'Only games of one quiz.',
     openQuiz: 'Open the quiz',

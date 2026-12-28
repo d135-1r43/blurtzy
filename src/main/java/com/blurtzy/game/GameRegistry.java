@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -81,6 +83,20 @@ public class GameRegistry {
             if (games.putIfAbsent(game.code, game) == null) {
                 return game;
             }
+        }
+    }
+
+    /** Ends every room of someone whose data is about to be deleted. Afterwards nothing of theirs is waiting to be stored. */
+    public void closeAll(String owner) {
+        games.values().removeIf(g -> g.endIfOwnedBy(owner));
+        try {
+            writer.submit(() -> {
+            }).get(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ServiceUnavailableException();
+        } catch (ExecutionException | TimeoutException e) {
+            throw new ServiceUnavailableException();
         }
     }
 

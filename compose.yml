@@ -29,6 +29,7 @@ services:
       QUARKUS_OIDC_AUTH_SERVER_URL: http://keycloak:8080/auth/realms/blurtzy
       QUARKUS_OIDC_CREDENTIALS_SECRET: ${OIDC_CLIENT_SECRET:?Set OIDC_CLIENT_SECRET in .env}
       QUARKUS_OIDC_CONNECTION_DELAY: 60S
+      QUARKUS_KEYCLOAK_ADMIN_CLIENT_SERVER_URL: http://keycloak:8080/auth
       # Only Caddy can reach the app, so its forwarding headers can be trusted
       QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING: "true"
       QUARKUS_HTTP_PROXY_ALLOW_X_FORWARDED: "true"

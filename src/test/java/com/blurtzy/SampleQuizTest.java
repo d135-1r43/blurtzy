@@ -3,6 +3,7 @@ package com.blurtzy;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 
 import java.io.File;
 import java.util.Map;
@@ -18,7 +19,7 @@ import io.restassured.path.json.JsonPath;
 import io.restassured.specification.RequestSpecification;
 import jakarta.inject.Inject;
 
-/** The quiz that dev mode puts into the "dev" account. */
+/** The quiz and results that dev mode puts into the "dev" account. */
 @QuarkusTest
 @TestProfile(SampleQuizTest.DevData.class)
 class SampleQuizTest {
@@ -39,6 +40,17 @@ class SampleQuizTest {
 
     private static RequestSpecification as(String user, String password) {
         return given().auth().preemptive().basic(user, password).contentType(ContentType.JSON);
+    }
+
+    @Test
+    void comesWithResultsThatAddUp() {
+        JsonPath list = as(DEV, "dev").get("/api/results").then().statusCode(200).body("$", hasSize(2)).extract().jsonPath();
+        for (int i = 0; i < 2; i++) {
+            as(DEV, "dev").get("/api/results/" + list.getString("[" + i + "].id")).then().statusCode(200)
+                    .body("rightPercent", is(list.getInt("[" + i + "].rightPercent")))
+                    .body("ranking", hasSize(list.getInt("[" + i + "].playerCount")))
+                    .body("questions", hasSize(list.getInt("[" + i + "].asked")));
+        }
     }
 
     @Test

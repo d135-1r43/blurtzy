@@ -25,8 +25,9 @@
 .mainnav a[aria-current=page] { border-bottom-color: var(--ink); color: var(--ink); }
 .account { display: flex; align-items: center; gap: .9rem; min-width: 0; margin-left: auto; color: var(--soft); }
 .desk select.language { min-height: 2.25rem; padding: .3rem 2rem .3rem .8rem; border: 1px solid #a59dae; border-radius: .375rem; box-shadow: none; background: #fff var(--chevron) no-repeat right .75rem center / .7rem; font: 700 .9375rem/1.2 var(--body); }
-.account span { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account a { flex: none; padding: .35rem .8rem; border: 1px solid #a59dae; border-radius: .375rem; color: var(--ink); font: 700 .9375rem/1.4 var(--body); text-decoration: none; }
+.account .who { flex: 0 1 auto; min-width: 0; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.confirmname { margin-bottom: 1.25rem; overflow-wrap: anywhere; }
 .account a:hover { background: #f0edf3; }
 .titlebox.titlebox { flex: 1; min-width: 6rem; width: auto; border-color: transparent; font-size: 1.125rem; font-weight: 700; }
 .titlebox.titlebox:hover { border-color: var(--line); }
@@ -39,6 +40,7 @@
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0 0 1rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: .375rem; background: #fff; }
 .desk main > .notice { margin: 1rem 1.5rem 0; }
 .notice.bad { border-color: #e3a5b7; background: #fdeff3; }
+.keeping { margin-bottom: 1rem; }
 .blankslate { padding: 3rem 1.5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); text-align: center; }
 .blankslate p { margin: .4rem 0 1.25rem; color: var(--soft); }
 
@@ -128,7 +130,7 @@
   .desk td[data-label]::before { content: attr(data-label) ': '; }
   .rowactions { display: flex !important; flex-wrap: wrap; gap: .4rem; }
   .rowactions > * + * { margin-left: 0; }
-  .account span { display: none; }
+  .account .who { max-width: 7rem; }
   .desk tr + tr { border-top: 1px solid var(--line); }
   .rowactions { text-align: left !important; padding-bottom: .8rem !important; }
 }

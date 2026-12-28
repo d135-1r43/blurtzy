@@ -2,7 +2,7 @@ import type { Texts } from './en';
 
 export const de: Texts = {
   language: { label: 'Sprache', auto: 'Automatisch' },
-  nav: { main: 'Hauptmenü', quizzes: 'Quizze', results: 'Auswertungen', assistants: 'KI-Assistenten', logIn: 'Anmelden', logOut: 'Abmelden' },
+  nav: { main: 'Hauptmenü', quizzes: 'Quizze', results: 'Auswertungen', assistants: 'KI-Assistenten', account: 'Dein Konto', logIn: 'Anmelden', logOut: 'Abmelden' },
   legal: { label: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz' },
   sound: { on: 'Ton ist an', off: 'Ton ist aus' },
 
@@ -203,8 +203,22 @@ export const de: Texts = {
     markRight: 'Als richtig markieren',
   },
 
+  account: {
+    title: 'Dein Konto',
+    signedInAs: 'Angemeldet als',
+    remove: 'Konto löschen',
+    removeText: 'Damit löschst du dein Konto, alle deine Quizze und alle Auswertungen deiner Spiele. Räume, die gerade offen sind, werden geschlossen.',
+    sure: 'Konto löschen?',
+    sureText: 'Deine Quizze und Auswertungen sind dann auch weg. Das lässt sich nicht rückgängig machen.',
+    typeName: (name) => `Tipp zur Bestätigung deinen Benutzernamen ${name} ein`,
+    keep: 'Konto behalten',
+    confirm: 'Alles löschen',
+    failed: { load: 'Dein Konto wurde nicht geladen. Prüf deine Verbindung und lade die Seite neu.', remove: 'Dein Konto wurde nicht gelöscht, und es ist nichts verloren. Bitte versuch es später noch mal.' },
+  },
+
   results: {
     none: 'Noch keine Auswertungen',
+    keeping: 'Auswertungen werden 12 Monate nach dem Spiel automatisch gelöscht. Lade herunter, was du behalten willst.',
     noneOfQuiz: 'Zu diesem Quiz gibt es noch keine Auswertung',
     onlyOne: 'Nur Spiele eines Quiz.',
     openQuiz: 'Quiz öffnen',

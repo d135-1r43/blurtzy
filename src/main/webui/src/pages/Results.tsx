@@ -36,6 +36,7 @@ export default function Results() {
     <Desk bar={<MainBar />}>
       <div className="page">
         <div className="pagehead"><h1>{nav.results}</h1></div>
+        <p className="hint keeping">{t.keeping}</p>
         {quiz && <p className="notice">{t.onlyOne}<Link to="/results">{t.all}</Link><Link to={`/quizzes/${quiz}`}>{t.openQuiz}</Link></p>}
         {problem && <p className="notice bad" role="alert">{problem}</p>}
         {results?.length === 0 && (

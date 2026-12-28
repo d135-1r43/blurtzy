@@ -34,6 +34,17 @@
     "password": "${SMTP_PASSWORD}",
     "starttls": "${SMTP_STARTTLS}"
   },
+  "users": [
+    {
+      "username": "service-account-blurtzy",
+      "enabled": true,
+      "serviceAccountClientId": "blurtzy",
+      "clientRoles": { "realm-management": ["manage-users"] }
+    }
+  ],
+  "clientScopeMappings": {
+    "realm-management": [{ "client": "blurtzy", "roles": ["manage-users"] }]
+  },
   "clients": [
     {
       "clientId": "blurtzy",
@@ -46,8 +57,10 @@
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
-      "serviceAccountsEnabled": false,
+      "serviceAccountsEnabled": true,
       "fullScopeAllowed": false,
+      "defaultClientScopes": ["web-origins", "service_account", "acr", "profile", "roles", "basic", "email"],
+      "optionalClientScopes": ["address", "phone", "offline_access", "organization", "microprofile-jwt", "kc-admin-api"],
       "rootUrl": "${PUBLIC_URL}",
       "baseUrl": "/",
       "redirectUris": [

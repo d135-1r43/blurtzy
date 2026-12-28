@@ -72,6 +72,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 export const api = {
   me: () => call<{ username: string }>('GET', '/me'),
+  removeAccount: () => call<void>('DELETE', '/me'),
   quizzes: () => call<QuizSummary[]>('GET', '/quizzes'),
   quiz: (id: string) => call<Quiz>('GET', `/quizzes/${id}`),
   create: (draft: Draft) => call<Quiz>('POST', '/quizzes', draft),

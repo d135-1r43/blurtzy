@@ -7,6 +7,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Response;
@@ -21,6 +22,9 @@ public class AccountResource {
 
     @Inject
     SecurityIdentity identity;
+
+    @Inject
+    AccountDeletion deletion;
 
     public record Me(String username) {
     }
@@ -37,5 +41,12 @@ public class AccountResource {
     public Me me() {
         String username = identity.getPrincipal() instanceof JsonWebToken token ? token.getClaim("preferred_username") : null;
         return new Me(username == null ? identity.getPrincipal().getName() : username);
+    }
+
+    /** Deletes the account with all quizzes and results. The browser should log out afterwards. */
+    @DELETE
+    @Path("/me")
+    public void delete() {
+        deletion.delete(identity.getPrincipal().getName());
     }
 }
