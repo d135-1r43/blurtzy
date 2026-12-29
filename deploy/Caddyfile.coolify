@@ -17,7 +17,7 @@
 	# Only the sign-in pages are public. Keycloak's admin console and admin API are not, see README.md.
 	@signin path /auth/realms/* /auth/resources/*
 	handle @signin {
-		reverse_proxy keycloak:8080
+		reverse_proxy blurtzy-keycloak:8080
 	}
 	@internal path /auth /auth/* /q /q/*
 	handle @internal {
@@ -30,6 +30,6 @@
 			X-Frame-Options SAMEORIGIN
 			Referrer-Policy strict-origin-when-cross-origin
 		}
-		reverse_proxy app:8080
+		reverse_proxy blurtzy-app:8080
 	}
 }
