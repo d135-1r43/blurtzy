@@ -5,7 +5,10 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 
-import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 
 import org.flywaydb.core.Flyway;
@@ -17,6 +20,7 @@ import io.quarkus.test.junit.TestProfile;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.specification.RequestSpecification;
+import io.vertx.core.json.JsonObject;
 import jakarta.inject.Inject;
 
 /** The quiz and results that dev mode puts into the "dev" account. */
@@ -25,7 +29,17 @@ import jakarta.inject.Inject;
 class SampleQuizTest {
 
     /** The id Keycloak gives the account, which is what the quiz has to belong to. */
-    static final String DEV = JsonPath.from(new File("keycloak/dev-users.json")).getString("users[0].id");
+    static final String DEV = devId();
+
+    /** Not with JsonPath: it needs Groovy, which dev mode's test runner can't load this early. */
+    private static String devId() {
+        try {
+            return new JsonObject(Files.readString(Path.of("keycloak/dev-users.json")))
+                    .getJsonArray("users").getJsonObject(0).getString("id");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     public static class DevData implements QuarkusTestProfile {
         @Override

@@ -30,6 +30,7 @@ export const en = {
     'not-host': 'This room belongs to another screen.',
     'need-name': 'Pick a name to jump in.',
     'bad-name': 'Names need 1 to 14 characters.',
+    'rude-name': "That name won't do. Pick a friendlier one.",
     over: 'This game just finished. Ask the host for a new room.',
     full: 'This room is full.',
     'name-taken': 'Someone already goes by this name. Try another one.',

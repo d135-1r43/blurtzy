@@ -176,6 +176,15 @@ class GameFlowTest {
     }
 
     @Test
+    void rudeNamesStayOut() throws Exception {
+        Client player = new Client(room().getString("code"));
+        player.send(join("Hurens0hn"));
+        assertEquals("rude-name", player.error().getString("reason"));
+        player.send(join("Ada"));
+        assertEquals(1, player.phase("LOBBY").getInteger("playerCount"));
+    }
+
+    @Test
     void onlyTheHostSteers() throws Exception {
         JsonObject room = room();
         String code = room.getString("code");

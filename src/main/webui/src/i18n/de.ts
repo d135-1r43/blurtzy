@@ -27,6 +27,7 @@ export const de: Texts = {
     'not-host': 'Dieser Raum gehört zu einem anderen Bildschirm.',
     'need-name': 'Such dir einen Namen aus.',
     'bad-name': 'Namen haben 1 bis 14 Zeichen.',
+    'rude-name': 'Der Name geht hier nicht. Nimm einen netteren.',
     over: 'Dieses Spiel ist gerade zu Ende gegangen. Frag nach einem neuen Raum.',
     full: 'Dieser Raum ist voll.',
     'name-taken': 'So heißt hier schon jemand. Nimm einen anderen Namen.',

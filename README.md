@@ -63,6 +63,12 @@ You can also open `/play/CODE?seat=2` in another tab; each `seat` value is a sep
 | `blurtzy.public-url` | Address shown in the lobby. `compose.yml` sets it from `PUBLIC_URL` |
 | `blurtzy.get-ready-ms` | How long a question shows before answers open |
 
+## Player names
+
+Everyone sees the names on the big screen, so rude German and English ones are refused, including common disguises such as
+`f.u.c.k` or `sh1t`. The words are in `src/main/resources/rude-words.txt`; its header explains the format. No list catches
+everything: in the lobby the host can still remove a player. Account usernames are not checked, because only their owner sees them.
+
 ## Results
 
 The podium links to the results, and `/results` lists all games of the account. Each quiz links to its own games. Everything is saved after every question, so a game

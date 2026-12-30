@@ -165,6 +165,8 @@ public class Game {
         String name = m.name().replaceAll("\\p{C}", "").strip();
         if (name.isEmpty() || name.length() > MAX_NAME) {
             error(from, "bad-name", "Names need 1 to " + MAX_NAME + " characters.");
+        } else if (NameFilter.isRude(name)) {
+            error(from, "rude-name", "That name won't do. Pick a friendlier one.");
         } else if (phase == Phase.PODIUM) {
             error(from, "over", "This game just finished. Ask the host for a new room.");
         } else if (players.size() >= MAX_PLAYERS) {
